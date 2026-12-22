@@ -172,7 +172,7 @@ function homeView(){
 }
 
 const TQ=['All','Origin','Supreme','Mythic','Legendary','Epic'],TN={S:5,A:4,B:3,C:2,D:1};
-const TLISTS=[['Overall',[['pvp','PvP'],['pve','General PvE'],['boss','Boss fights']]],['By class',[['class-atk','Attack'],['class-def','Defence'],['class-skill','Skill']]],['By job',[['job-single','Single-target damage'],['job-aoe','AoE damage'],['job-tank','Tank'],['job-control','Controller'],['job-heal','Healer / shielder'],['job-buff','Buffer'],['job-debuff','Debuffer'],['job-rage','Rage support']]]];
+const TLISTS=[['Overall',[['pvp','PvP'],['pve','General PvE'],['boss','Boss fights']]],['By class',[['class-atk','Attack'],['class-def','Defence'],['class-skill','Skill']]],['By type',[['type-grass','Grass'],['type-fire','Fire'],['type-water','Water'],['type-light','Light'],['type-dark','Dark']]],['By job',[['job-single','Single-target damage'],['job-aoe','AoE damage'],['job-tank','Tank'],['job-control','Controller'],['job-heal','Healer / shielder'],['job-buff','Buffer'],['job-debuff','Debuffer'],['job-rage','Rage support']]]];
 const TLIST=Object.fromEntries(TLISTS.flatMap(g=>g[1]));
 let tmode=TLIST[st.get('tmode')]?st.get('tmode'):'pvp',tq='Supreme',TV=null,TVERR='',TVL='';
 let JOBSET=null;
@@ -180,7 +180,7 @@ function ultTarget(m){const u=m.sk.filter(k=>k[0]==='Ultimate').map(k=>k[2]).joi
 function jobSets(){if(JOBSET)return JOBSET;const g=(k,names)=>new Set(D[k].filter(c=>!names||names.includes(c[0])).flatMap(c=>c[2].map(r=>k==='controls'?r[4]:r[0])).filter(Boolean));
   const J={control:g('controls'),heal:g('buffs',['Shields','Healing']),buff:g('buffs',['ATK raised','DEF raised','Damage reduction','Damage boost','Crit and block','Speed and extra actions']),debuff:g('debuffs',['Burn','Poison','Bleed','Frost and Hail','Curse and Nightmare','Healing reduced or blocked','ATK reduced','DEF reduced','More damage taken','Blind and accuracy','Crit reduced','Speed or action order']),rage:g('rage',['Rage gained','Rage kept or shared']),single:new Set(),aoe:new Set(),tank:new Set()};
   for(const m of D.mons){const t=ultTarget(m);if(t==='single')J.single.add(m.name);if(t==='aoe')J.aoe.add(m.name);if(m.cls==='DEF')J.tank.add(m.name)}return JOBSET=J}
-function inList(m,l){if(l==='pvp'||l==='pve'||l==='boss')return true;if(l.startsWith('class-'))return m.cls.toLowerCase()===l.slice(6);return jobSets()[l.slice(4)].has(m.name)}
+function inList(m,l){if(l==='pvp'||l==='pve'||l==='boss')return true;if(l.startsWith('type-'))return m.fac.toLowerCase()===l.slice(5);if(l.startsWith('class-'))return m.cls.toLowerCase()===l.slice(6);return jobSets()[l.slice(4)].has(m.name)}
 const myv=()=>{try{return JSON.parse(st.get('tv-'+tmode)||'{}')}catch(e){return{}}};
 const setmy=o=>st.set('tv-'+tmode,JSON.stringify(o));
 function tavg(c){const n=c.S+c.A+c.B+c.C+c.D;return n?(c.S*5+c.A*4+c.B*3+c.C*2+c.D)/n:0}
