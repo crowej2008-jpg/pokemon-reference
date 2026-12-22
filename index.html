@@ -172,7 +172,7 @@ function homeView(){
 }
 
 const TQ=['All','Origin','Supreme','Mythic','Legendary','Epic'],TN={S:5,A:4,B:3,C:2,D:1};
-let tmode=st.get('tmode')==='boss'?'boss':'pvp',tq='Supreme',TV=null,TVERR='',TVL='';
+let tmode=['pvp','pve','boss'].includes(st.get('tmode'))?st.get('tmode'):'pvp',tq='Supreme',TV=null,TVERR='',TVL='';
 const myv=()=>{try{return JSON.parse(st.get('tv-'+tmode)||'{}')}catch(e){return{}}};
 const setmy=o=>st.set('tv-'+tmode,JSON.stringify(o));
 function tavg(c){const n=c.S+c.A+c.B+c.C+c.D;return n?(c.S*5+c.A*4+c.B*3+c.C*2+c.D)/n:0}
@@ -186,7 +186,7 @@ function tiersView(){
   const chip=([m,a,n])=>`<button class="tchip${mine[slug(m.name)]?' mine':''}" data-tmon="${esc(slug(m.name))}">${esc(m.name)}${n?`<small>${n}</small>`:''}</button>`;
   const row=(k,l)=>`<div class="trow t-${k}"><b>${l}</b><div>${g[k].map(chip).join('')||'<span class="note" style="color:var(--mute);padding:6px">Nothing here yet</span>'}</div></div>`;
   return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:8px">Everyone can vote. Tap a Pokémon and pick a tier. Each person gets one vote per Pokémon, and the list shows the average of everyone's votes. A ring around a name means you voted for it. The small number is how many votes it has.</p>
-  <div class="tmodes">${[['pvp','PvP'],['boss','Boss fights']].map(([k,l])=>`<button data-tmode="${k}" aria-pressed="${tmode===k}">${l}</button>`).join('')}</div>
+  <div class="tmodes">${[['pvp','PvP'],['pve','General PvE'],['boss','Boss fights']].map(([k,l])=>`<button data-tmode="${k}" aria-pressed="${tmode===k}">${l}</button>`).join('')}</div>
   <div class="tmodes">${TQ.map(c=>`<button data-tq="${c}" aria-pressed="${tq===c}">${c}</button>`).join('')}</div>
   ${TVERR?`<p class="note" style="color:var(--mute)">${esc(TVERR)}</p>`:''}${TV?'':'<p class="note" style="color:var(--mute)">Loading votes…</p>'}
   ${'SABCD'.split('').map(k=>row(k,k)).join('')}${row('N','?')}
@@ -213,7 +213,7 @@ function tvSheet(sl){
     })}
   el.dataset.sl=sl;el.hidden=false;
   const n=c.S+c.A+c.B+c.C+c.D;
-  el.innerHTML=`<div class="sheet" role="dialog" aria-label="Vote for ${esc(m.name)}"><h3 style="margin:0;font:700 20px Outfit,sans-serif">${esc(m.name)}</h3><p class="note" style="color:var(--mute);font-size:14px;margin:4px 0 0">${tmode==='pvp'?'PvP':'Boss fights'} · ${n?`${n} vote${n>1?'s':''}: `+'SABCD'.split('').map(k=>`${k} ${c[k]}`).join(' · '):'No votes yet'}</p>
+  el.innerHTML=`<div class="sheet" role="dialog" aria-label="Vote for ${esc(m.name)}"><h3 style="margin:0;font:700 20px Outfit,sans-serif">${esc(m.name)}</h3><p class="note" style="color:var(--mute);font-size:14px;margin:4px 0 0">${({pvp:'PvP',pve:'General PvE',boss:'Boss fights'})[tmode]} · ${n?`${n} vote${n>1?'s':''}: `+'SABCD'.split('').map(k=>`${k} ${c[k]}`).join(' · '):'No votes yet'}</p>
   <div class="tb">${'SABCD'.split('').map(k=>`<button data-tv="${k}" aria-pressed="${mine===k}">${k}</button>`).join('')}</div>
   <p class="note" style="color:var(--mute);font-size:13px;margin:0">${mine?'Your vote is '+mine+'. Tap it again to remove it.':'Tap a tier to vote.'}</p><p id="tvmsg" class="note" role="status" style="color:var(--mute)"></p>
   <p style="display:flex;gap:10px;margin-top:8px"><a class="btn ghost" href="#p-${esc(sl)}" data-tclose style="flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center">Open its page</a><button class="btn" data-tclose type="button" style="flex:1;min-height:44px">Done</button></p></div>`;

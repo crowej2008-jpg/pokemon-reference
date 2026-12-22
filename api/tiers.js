@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 const ADMIN = process.env.ADMIN_KEY || '';
-const MODES = ['pvp', 'boss'];
+const MODES = ['pvp', 'pve', 'boss'];
 const TIERS = ['S', 'A', 'B', 'C', 'D'];
 const VOTES_PER_HOUR = 150;
 
