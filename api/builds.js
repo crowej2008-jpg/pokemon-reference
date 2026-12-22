@@ -35,6 +35,21 @@ module.exports = async (req, res) => {
   if (!URL_ || !TOKEN) return res.status(503).json({ error: 'Storage is not connected yet.' });
   try {
     const q = req.query || {};
+    if (req.method === 'GET' && !q.mon) {
+      // Community page: newest builds across every Pokémon.
+      let cur = '0', keys = [];
+      for (let i = 0; i < 20; i++) {
+        const [r] = await redis([['SCAN', cur, 'MATCH', 'b:*', 'COUNT', 500]]);
+        cur = String(r[0]); keys = keys.concat(r[1] || []);
+        if (cur === '0') break;
+      }
+      keys = keys.slice(0, 400);
+      const lists = keys.length ? await redis(keys.map(k => ['LRANGE', k, 0, -1])) : [];
+      const all = [];
+      lists.forEach((rows, i) => (rows || []).forEach(s => { try { const o = JSON.parse(s); delete o.owner; o.mon = keys[i].slice(2); all.push(o); } catch (e) {} }));
+      all.sort((a, b) => (b.at || 0) - (a.at || 0));
+      return res.status(200).json({ builds: all.slice(0, 100), total: all.length });
+    }
     const mon = clip(q.mon, 60).toLowerCase();
     if (!/^[a-z0-9-]{1,60}$/.test(mon)) return res.status(400).json({ error: 'Bad Pokémon name.' });
     const key = 'b:' + mon;
