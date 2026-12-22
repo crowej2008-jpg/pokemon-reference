@@ -177,7 +177,7 @@ const TLIST=Object.fromEntries(TLISTS.flatMap(g=>g[1]));
 let tmode=TLIST[st.get('tmode')]?st.get('tmode'):'pvp',tq='Supreme',TV=null,TVERR='',TVL='';
 let JOBSET=null;
 function ultTarget(m){const u=m.sk.filter(k=>k[0]==='Ultimate').map(k=>k[2]).join(' ');const t=(u.match(/DMG to ([^;.,\[]*)/i)||[])[1];if(!t)return'';const x=t.toLowerCase().trim();if(/^(one|a single|1|the enemy with|the fastest|the slowest|the lowest|the highest|the back-row enemy|the front-row enemy)/.test(x))return'single';if(/all enem|random|row/.test(x))return'aoe';return/enem/.test(x)?'single':''}
-function jobSets(){if(JOBSET)return JOBSET;const g=(k,names)=>new Set(D[k].filter(c=>!names||names.includes(c[0])).flatMap(c=>c[2].map(r=>r[0])));
+function jobSets(){if(JOBSET)return JOBSET;const g=(k,names)=>new Set(D[k].filter(c=>!names||names.includes(c[0])).flatMap(c=>c[2].map(r=>k==='controls'?r[4]:r[0])).filter(Boolean));
   const J={control:g('controls'),heal:g('buffs',['Shields','Healing']),buff:g('buffs',['ATK raised','DEF raised','Damage reduction','Damage boost','Crit and block','Speed and extra actions']),debuff:g('debuffs',['Burn','Poison','Bleed','Frost and Hail','Curse and Nightmare','Healing reduced or blocked','ATK reduced','DEF reduced','More damage taken','Blind and accuracy','Crit reduced','Speed or action order']),rage:g('rage',['Rage gained','Rage kept or shared']),single:new Set(),aoe:new Set(),tank:new Set()};
   for(const m of D.mons){const t=ultTarget(m);if(t==='single')J.single.add(m.name);if(t==='aoe')J.aoe.add(m.name);if(m.cls==='DEF')J.tank.add(m.name)}return JOBSET=J}
 function inList(m,l){if(l==='pvp'||l==='pve'||l==='boss')return true;if(l.startsWith('class-'))return m.cls.toLowerCase()===l.slice(6);return jobSets()[l.slice(4)].has(m.name)}
