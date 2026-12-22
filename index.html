@@ -36,6 +36,11 @@ header.top p{margin:6px 0 0;color:#cfe3ea;font-size:15px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}.subnav a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}.subnav a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hub{display:grid;gap:10px}.hubc{display:block;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px;color:var(--ink);text-decoration:none;min-height:44px}.hubc h3{margin:0;font:700 19px Outfit,sans-serif}.hubc p{margin:4px 0 0;font-size:14.5px;color:var(--mute)}.hubc small{display:block;margin-top:6px;color:var(--mute);font-size:12.5px}
+.tmodes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.tmodes button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}.tmodes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.trow{display:grid;grid-template-columns:48px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px;background:var(--card)}.trow>b{display:flex;align-items:center;justify-content:center;font:800 24px Outfit,sans-serif;color:#fff}.trow>div{display:flex;flex-wrap:wrap;gap:6px;padding:8px;min-height:60px;align-content:flex-start}
+.t-S>b{background:#c0392b}.t-A>b{background:#d9822b}.t-B>b{background:#c9a400}.t-C>b{background:#3a8f5a}.t-D>b{background:#4a6fa5}.t-N>b{background:#7b8794}
+.tchip{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}.tchip.mine{border:2px solid var(--ink)}.tchip small{color:var(--mute);font-weight:500;margin-left:4px}
+#tvm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}#tvm[hidden]{display:none}#tvm .sheet{width:100%;max-width:560px;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:85vh;overflow:auto}#tvm .tb{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}#tvm .tb button{min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:800 20px Outfit,sans-serif;cursor:pointer}#tvm .tb button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 </style>
 <header class="top"><div class="wrap">
 <div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1"><a href="#home" style="color:inherit;text-decoration:none">Pokémon reference</a></h1><button id="theme" type="button" aria-label="Change colour theme" style="flex:none;min-height:44px;min-width:44px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:14px;padding:0 12px;cursor:pointer">Auto</button></div>
@@ -44,6 +49,7 @@ header.top p{margin:6px 0 0;color:#cfe3ea;font-size:15px}
 <button id="tab-home" role="tab" aria-selected="true">Home</button>
 <button id="tab-effects" role="tab" aria-selected="false">Effects</button>
 <button id="tab-mons" role="tab" aria-selected="false">Pokémon</button>
+<button id="tab-tiers" role="tab" aria-selected="false">Tier list</button>
 <button id="tab-community" role="tab" aria-selected="false">Community</button>
 <button id="tab-relics" role="tab" aria-selected="false">Relics</button>
 <button id="tab-gear" role="tab" aria-selected="false">Gear</button>
@@ -140,13 +146,13 @@ const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 const PRE=['Mega ','Shiny M.','Shiny ','Dark ','Gigantamax ','Wind God ','Primal '];
 const base=n=>{for(const p of PRE)if(n.startsWith(p))return n.slice(p.length);return n};
 const SUB=['controls','debuffs','buffs','rage','cleanse'];
-const TOP=['home','effects','mons','community','relics','gear','status','guide'];
+const TOP=['home','effects','mons','tiers','community','relics','gear','status','guide'];
 const TABS=[...SUB,...TOP];
 const PH={buffs:'Search buffs or Pokémon',rage:'Search Rage or Pokémon',cleanse:'Search cleanses, immunities or Pokémon',gear:'Search orb sets, Soul-heart sets or held items',debuffs:'Search debuffs or Pokémon',controls:'Search controls or Pokémon',mons:'Search Pokémon, skills or roles',relics:'Search Relics',status:'Search status effects (Burn, Rain, Freeze…)'};
 let tf='All',cf='All',sf='All',shown=60,D=null,tab='home',qf='All',sortBy='az',MX=null;
 const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-function setTab(t){tab=t;const top=SUB.includes(t)?'effects':t;for(const b of TOP)$('#tab-'+b).setAttribute('aria-selected',b===top);st.set('tab',t);$('#chips').hidden=t!=='mons';$('#bar').hidden=['guide','effects','community','home'].includes(t);if(PH[t])$('#q').placeholder=PH[t];}
+function setTab(t){tab=t;const top=SUB.includes(t)?'effects':t;for(const b of TOP)$('#tab-'+b).setAttribute('aria-selected',b===top);st.set('tab',t);$('#chips').hidden=t!=='mons';$('#bar').hidden=['guide','effects','community','home','tiers'].includes(t);if(PH[t])$('#q').placeholder=PH[t];}
 function monLink(n){return '#p-'+slug(n)}
 
 function controlsView(q){
@@ -159,11 +165,65 @@ const SUBINFO={controls:['Controls','Stun, freeze, sleep and other effects that 
 function subNav(cur){return `<div class="subnav"><a href="#effects">← Effects</a>${SUB.map(k=>`<a href="#${k}" aria-current="${k===cur}">${SUBINFO[k][0]}</a>`).join('')}</div>`}
 
 function homeView(){
-  const cards=[['effects','Effects','Controls, debuffs, buffs, Rage and cleanses, and which Pokémon give each.'],['mons','Pokémon',`All ${D.mons.length} Pokémon with stats, skills and Potential. Sort by rarity, type or speed.`],['community','Community','Builds your friends posted for each Pokémon.'],['relics','Relics','Every Mythic Relic at star 1 and max star.'],['gear','Gear','Orb sets, Soul-heart sets and held-item lines.'],['status','Status','What Burn, Rain, Freeze and the other status effects do.'],['guide','About','Where the data comes from and what to double-check.']];
+  const cards=[['effects','Effects','Controls, debuffs, buffs, Rage and cleanses, and which Pokémon give each.'],['mons','Pokémon',`All ${D.mons.length} Pokémon with stats, skills and Potential. Sort by rarity, type or speed.`],['tiers','Tier list','Everyone votes where each Pokémon belongs, S to D. The list shows the average.'],['community','Community','Builds your friends posted for each Pokémon.'],['relics','Relics','Every Mythic Relic at star 1 and max star.'],['gear','Gear','Orb sets, Soul-heart sets and held-item lines.'],['status','Status','What Burn, Rain, Freeze and the other status effects do.'],['guide','About','Where the data comes from and what to double-check.']];
   return `<div class="sec" style="margin-top:0"><h2 style="font:700 24px Outfit,sans-serif;margin:0 0 6px">Welcome</h2><p class="note" style="font-size:15.5px">This site is a quick lookup for the game, made so you can plan a team without digging through skill text. Find who gives a control or debuff, compare Pokémon, check Relics and gear, then share your own builds with friends.</p></div>
   <div class="sec"><h3>How to use it</h3><p class="note" style="font-size:15px">Need a control, like stun or freeze? Open Effects. Looking at one Pokémon? Open Pokémon and tap its name. Got a build that works? Add it on that Pokémon's page and everyone can see it in Community.</p></div>
   <div class="sec"><h3>Jump to</h3><div class="hub">${cards.map(([k,n,d])=>`<a class="hubc" href="#${k}"><h3>${n}</h3><p>${esc(d)}</p></a>`).join('')}</div></div>`;
 }
+
+const TQ=['All','Origin','Supreme','Mythic','Legendary','Epic'],TN={S:5,A:4,B:3,C:2,D:1};
+let tmode=st.get('tmode')==='boss'?'boss':'pvp',tq='Supreme',TV=null,TVERR='',TVL='';
+const myv=()=>{try{return JSON.parse(st.get('tv-'+tmode)||'{}')}catch(e){return{}}};
+const setmy=o=>st.set('tv-'+tmode,JSON.stringify(o));
+function tavg(c){const n=c.S+c.A+c.B+c.C+c.D;return n?(c.S*5+c.A*4+c.B*3+c.C*2+c.D)/n:0}
+function tiersView(){
+  const mine=myv();
+  const mons=D.mons.filter(m=>tq==='All'||m.q===tq);
+  const g={S:[],A:[],B:[],C:[],D:[],N:[]};
+  for(const m of mons){const c=TV&&TV[slug(m.name)];const n=c?c.S+c.A+c.B+c.C+c.D:0;if(!n){g.N.push([m,0,0]);continue}const a=tavg(c);g[['','D','C','B','A','S'][Math.round(a)]].push([m,a,n])}
+  for(const k of 'SABCD')g[k].sort((x,y)=>y[1]-x[1]||y[2]-x[2]||x[0].name.localeCompare(y[0].name));
+  g.N.sort((x,y)=>base(x[0].name).localeCompare(base(y[0].name)));
+  const chip=([m,a,n])=>`<button class="tchip${mine[slug(m.name)]?' mine':''}" data-tmon="${esc(slug(m.name))}">${esc(m.name)}${n?`<small>${n}</small>`:''}</button>`;
+  const row=(k,l)=>`<div class="trow t-${k}"><b>${l}</b><div>${g[k].map(chip).join('')||'<span class="note" style="color:var(--mute);padding:6px">Nothing here yet</span>'}</div></div>`;
+  return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:8px">Everyone can vote. Tap a Pokémon and pick a tier. Each person gets one vote per Pokémon, and the list shows the average of everyone's votes. A ring around a name means you voted for it. The small number is how many votes it has.</p>
+  <div class="tmodes">${[['pvp','PvP'],['boss','Boss fights']].map(([k,l])=>`<button data-tmode="${k}" aria-pressed="${tmode===k}">${l}</button>`).join('')}</div>
+  <div class="tmodes">${TQ.map(c=>`<button data-tq="${c}" aria-pressed="${tq===c}">${c}</button>`).join('')}</div>
+  ${TVERR?`<p class="note" style="color:var(--mute)">${esc(TVERR)}</p>`:''}${TV?'':'<p class="note" style="color:var(--mute)">Loading votes…</p>'}
+  ${'SABCD'.split('').map(k=>row(k,k)).join('')}${row('N','?')}
+  <p class="note" style="color:var(--mute);font-size:13px;margin-top:10px">The “?” row has no votes yet.</p>`;
+}
+async function loadTiers(){
+  const m=tmode;TV=null;TVERR='';TVL=m;
+  try{const r=await fetch('/api/tiers?mode='+m);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');if(m!==tmode)return;TV=j.votes||{}}
+  catch(e){TV={};TVERR=String(e.message).includes('not connected')?'Voting is not switched on yet.':'Couldn’t load votes. '+e.message}
+  if(m===tmode)TVL='';if(tab==='tiers')render();
+}
+function tvSheet(sl){
+  const m=D.mons.find(x=>slug(x.name)===sl);if(!m)return;
+  const c=(TV&&TV[sl])||{S:0,A:0,B:0,C:0,D:0},mine=myv()[sl]||'';
+  let el=document.getElementById('tvm');if(!el){el=document.createElement('div');el.id='tvm';document.body.appendChild(el);
+    el.addEventListener('click',async e=>{
+      if(e.target===el||e.target.closest('[data-tclose]')){el.hidden=true;return}
+      const b=e.target.closest('[data-tv]');if(!b)return;
+      const sl2=el.dataset.sl,pick=b.dataset.tv,cur=myv()[sl2]||'',tier=pick===cur?'':pick;
+      b.disabled=true;
+      try{const r=await fetch('/api/tiers?mode='+tmode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mon:sl2,tier,voter:OWN})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');
+        TV=TV||{};TV[sl2]=j.counts;const o=myv();if(tier)o[sl2]=tier;else delete o[sl2];setmy(o);tvSheet(sl2);if(tab==='tiers'){const y=scrollY;render();scrollTo(0,y)}}
+      catch(x){b.disabled=false;el.querySelector('#tvmsg').textContent=x.message}
+    })}
+  el.dataset.sl=sl;el.hidden=false;
+  const n=c.S+c.A+c.B+c.C+c.D;
+  el.innerHTML=`<div class="sheet" role="dialog" aria-label="Vote for ${esc(m.name)}"><h3 style="margin:0;font:700 20px Outfit,sans-serif">${esc(m.name)}</h3><p class="note" style="color:var(--mute);font-size:14px;margin:4px 0 0">${tmode==='pvp'?'PvP':'Boss fights'} · ${n?`${n} vote${n>1?'s':''}: `+'SABCD'.split('').map(k=>`${k} ${c[k]}`).join(' · '):'No votes yet'}</p>
+  <div class="tb">${'SABCD'.split('').map(k=>`<button data-tv="${k}" aria-pressed="${mine===k}">${k}</button>`).join('')}</div>
+  <p class="note" style="color:var(--mute);font-size:13px;margin:0">${mine?'Your vote is '+mine+'. Tap it again to remove it.':'Tap a tier to vote.'}</p><p id="tvmsg" class="note" role="status" style="color:var(--mute)"></p>
+  <p style="display:flex;gap:10px;margin-top:8px"><a class="btn ghost" href="#p-${esc(sl)}" data-tclose style="flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center">Open its page</a><button class="btn" data-tclose type="button" style="flex:1;min-height:44px">Done</button></p></div>`;
+}
+document.addEventListener('click',e=>{
+  if(tab!=='tiers')return;
+  const m=e.target.closest('[data-tmode]');if(m){tmode=m.dataset.tmode;st.set('tmode',tmode);loadTiers();render();return}
+  const q=e.target.closest('[data-tq]');if(q){tq=q.dataset.tq;render();return}
+  const c=e.target.closest('[data-tmon]');if(c)tvSheet(c.dataset.tmon);
+});
 function effectsView(){
   return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:12px">Pick a list. Each one shows which Pokémon give that effect.</p><div class="hub">${SUB.map(k=>`<a class="hubc" href="#${k}"><h3>${SUBINFO[k][0]}</h3><p>${esc(SUBINFO[k][1])}</p><small>${D[k].length} groups</small></a>`).join('')}</div>`;
 }
@@ -332,15 +392,16 @@ function render(){
   if(html){$('#view').innerHTML=html;window.scrollTo(0,0);if(h.startsWith('p-'))loadBuilds(h.slice(2));return}
   if(TABS.includes(h))setTab(h); else setTab(tab);
   const sub=SUB.includes(tab)?subNav(tab):'';
-  $('#view').innerHTML=tab==='home'?homeView():tab==='effects'?effectsView():tab==='community'?communityView():sub+(tab==='controls'?controlsView(q):tab==='debuffs'?catView('debuffs',q,DNOTE):tab==='buffs'?catView('buffs',q,BNOTE):tab==='rage'?catView('rage',q,RNOTE):tab==='cleanse'?catView('cleanse',q,CNOTE):'')||(tab==='gear'?gearView(q):tab==='mons'?listMons(q):tab==='relics'?relicsView(q):tab==='status'?statusView(q):guide());
+  $('#view').innerHTML=tab==='home'?homeView():tab==='tiers'?tiersView():tab==='effects'?effectsView():tab==='community'?communityView():sub+(tab==='controls'?controlsView(q):tab==='debuffs'?catView('debuffs',q,DNOTE):tab==='buffs'?catView('buffs',q,BNOTE):tab==='rage'?catView('rage',q,RNOTE):tab==='cleanse'?catView('cleanse',q,CNOTE):'')||(tab==='gear'?gearView(q):tab==='mons'?listMons(q):tab==='relics'?relicsView(q):tab==='status'?statusView(q):guide());
   if(tab==='community')loadCommunity();
+  if(tab==='tiers'&&TV===null&&!TVERR&&!TVL)loadTiers();
 }
 $('#chips').innerHTML=['All','Origin','Supreme','Mythic','Legendary','Epic'].map(c=>`<button aria-pressed="${c==='All'}" data-c="${c}">${c}</button>`).join('');
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qf=b.dataset.c;for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);render()});
 for(const t of TOP)$('#tab-'+t).addEventListener('click',()=>{if(location.hash==='#'+t){setTab(t);render()}else location.hash=t});
 $('#q').addEventListener('input',()=>{shown=60;render()});
 $('#view').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){shown+=60;render();return}const f=e.target.closest('[data-sf]');if(f){sf=f.dataset.sf;shown=60;render();return}const t=e.target.closest('[data-tf]');if(t){tf=t.dataset.tf;shown=60;render();return}const c=e.target.closest('[data-cf]');if(c){cf=c.dataset.cf;shown=60;render();return}const b=e.target.closest('[data-s]');if(!b)return;sortBy=b.dataset.s;render()});
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{const t=document.getElementById('tvm');if(t)t.hidden=true;render()});
 const TH=['auto','dark','light'];let th=st.get('theme');if(!TH.includes(th))th='auto';
 function applyTheme(){const r=document.documentElement;if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);$('#theme').textContent={auto:'Auto',dark:'Dark',light:'Light'}[th];$('#theme').setAttribute('aria-label','Colour theme: '+th+'. Tap to change.')}
 $('#theme').addEventListener('click',()=>{th=TH[(TH.indexOf(th)+1)%3];st.set('theme',th);applyTheme()});applyTheme();
