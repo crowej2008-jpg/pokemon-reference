@@ -142,7 +142,7 @@ const SUB=['controls','debuffs','buffs','rage','cleanse'];
 const TOP=['effects','mons','community','relics','gear','status','guide'];
 const TABS=[...SUB,...TOP];
 const PH={buffs:'Search buffs or Pokémon',rage:'Search Rage or Pokémon',cleanse:'Search cleanses, immunities or Pokémon',gear:'Search orb sets, Soul-heart sets or held items',debuffs:'Search debuffs or Pokémon',controls:'Search controls or Pokémon',mons:'Search Pokémon, skills or roles',relics:'Search Relics',status:'Search status effects (Burn, Rain, Freeze…)'};
-let sf='All',shown=60,D=null,tab='effects',qf='All',sortBy='az',MX=null;
+let tf='All',cf='All',sf='All',shown=60,D=null,tab='effects',qf='All',sortBy='az',MX=null;
 const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function setTab(t){tab=t;const top=SUB.includes(t)?'effects':t;for(const b of TOP)$('#tab-'+b).setAttribute('aria-selected',b===top);st.set('tab',t);$('#chips').hidden=t!=='mons';$('#bar').hidden=t==='guide'||t==='effects'||t==='community';if(PH[t])$('#q').placeholder=PH[t];}
@@ -204,14 +204,19 @@ function listTeams(q){
   if(!t.length)return '<p class="empty">No team matches that search.</p>';
   return '<div class="list">'+t.map(x=>{const c=x.m.filter(m=>m.carry).map(m=>m.name);return `<a class="tcard" href="#t${x.n}"><span class="num" style="background:${esc(x.acc)}">${esc(x.n)}</span><div><h3>${esc(x.title)}</h3><div class="core">${esc(x.core)}${c.length?` · <span class="star">★</span> ${esc(c.join(' & '))}`:''}</div><div class="who">${x.m.map(m=>esc(m.name)).join(' · ')}</div></div></a>`}).join('')+'</div>';
 }
+const QO=['Origin','Supreme','Mythic','Legendary','Epic'];
 function listMons(q){
-  let m=D.mons.filter(x=>(qf==='All'||x.q===qf)&&(!q||(x.name+' '+x.role+' '+x.fac+' '+x.sk.map(s=>s[1]).join(' ')).toLowerCase().includes(q)));
-  const bySpd=sortBy==='spd';m.sort(bySpd?(a,b)=>b.st.SPD-a.st.SPD||base(a.name).localeCompare(base(b.name)):(a,b)=>base(a.name).localeCompare(base(b.name))||a.name.localeCompare(b.name));
-  if(!m.length)return '<p class="empty">No Pokémon matches that search.</p>';
+  let m=D.mons.filter(x=>(qf==='All'||x.q===qf)&&(tf==='All'||x.fac===tf)&&(cf==='All'||x.cls===cf)&&(!q||(x.name+' '+x.role+' '+x.fac+' '+x.sk.map(s=>s[1]).join(' ')).toLowerCase().includes(q)));
+  const az=(a,b)=>base(a.name).localeCompare(base(b.name))||a.name.localeCompare(b.name);
+  m.sort(sortBy==='spd'?(a,b)=>b.st.SPD-a.st.SPD||az(a,b):sortBy==='rar'?(a,b)=>QO.indexOf(a.q)-QO.indexOf(b.q)||az(a,b):sortBy==='type'?(a,b)=>a.fac.localeCompare(b.fac)||az(a,b):az);
+  const ctl=`<div class="sortrow">Sort by <span class="chips" style="margin:0">${[['az','A–Z'],['rar','Rarity'],['type','Type'],['spd','Speed']].map(([k,l])=>`<button data-s="${k}" aria-pressed="${sortBy===k}">${l}</button>`).join('')}</span></div>`
+   +`<div class="sortrow">Type <span class="chips" style="margin:0">${['All','Grass','Fire','Water','Light','Dark'].map(t=>`<button data-tf="${t}" aria-pressed="${tf===t}">${t}</button>`).join('')}</span></div>`
+   +`<div class="sortrow">Class <span class="chips" style="margin:0">${[['All','All'],['ATK','Attack'],['DEF','Defence'],['SKILL','Skill']].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${cf===k}">${l}</button>`).join('')}</span></div>`;
+  if(!m.length)return ctl+'<p class="empty">No Pokémon matches that search.</p>';
   let out='',L='';
-  for(const x of m){const l=bySpd?'SPD '+x.st.SPD:base(x.name)[0].toUpperCase();if(l!==L){L=l;out+=`<div class="letter">${esc(l)}</div>`}
+  for(const x of m){const l=sortBy==='spd'?'SPD '+x.st.SPD:sortBy==='rar'?x.q:sortBy==='type'?x.fac:base(x.name)[0].toUpperCase();if(l!==L){L=l;out+=`<div class="letter">${esc(l)}</div>`}
     out+=`<a class="mrow" href="${monLink(x.name)}"><div style="flex:1"><b>${esc(x.name)}</b><small>SPD ${x.st.SPD} · ${esc(x.fac)} · ${esc(x.cls)} · ${esc(x.role)}${x.used.length?` · in ${x.used.length} team${x.used.length>1?'s':''}`:''}</small></div><span class="q q-${esc(x.q)}">${esc(x.q)}</span></a>`}
-  return `<div class="sortrow">Sort by <span class="chips" style="margin:0"><button data-s="az" aria-pressed="${!bySpd}">A–Z</button><button data-s="spd" aria-pressed="${bySpd}">Speed</button></span></div>`+'<div class="list" style="gap:8px">'+out+'</div>';
+  return ctl+`<p class="note" style="color:var(--mute);font-size:14px;margin:8px 0">${m.length} Pokémon</p>`+'<div class="list" style="gap:8px">'+out+'</div>';
 }
 
 function relicsView(q){
@@ -326,7 +331,7 @@ $('#chips').innerHTML=['All','Origin','Supreme','Mythic','Legendary','Epic'].map
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qf=b.dataset.c;for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);render()});
 for(const t of TOP)$('#tab-'+t).addEventListener('click',()=>{if(location.hash==='#'+t){setTab(t);render()}else location.hash=t});
 $('#q').addEventListener('input',()=>{shown=60;render()});
-$('#view').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){shown+=60;render();return}const f=e.target.closest('[data-sf]');if(f){sf=f.dataset.sf;shown=60;render();return}const b=e.target.closest('[data-s]');if(!b)return;sortBy=b.dataset.s;render()});
+$('#view').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){shown+=60;render();return}const f=e.target.closest('[data-sf]');if(f){sf=f.dataset.sf;shown=60;render();return}const t=e.target.closest('[data-tf]');if(t){tf=t.dataset.tf;shown=60;render();return}const c=e.target.closest('[data-cf]');if(c){cf=c.dataset.cf;shown=60;render();return}const b=e.target.closest('[data-s]');if(!b)return;sortBy=b.dataset.s;render()});
 window.addEventListener('hashchange',render);
 const TH=['auto','dark','light'];let th=st.get('theme');if(!TH.includes(th))th='auto';
 function applyTheme(){const r=document.documentElement;if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);$('#theme').textContent={auto:'Auto',dark:'Dark',light:'Light'}[th];$('#theme').setAttribute('aria-label','Colour theme: '+th+'. Tap to change.')}
