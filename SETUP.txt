@@ -1,0 +1,5 @@
+Shared builds need a small database. One-time setup in the Vercel dashboard:
+1. Open your project "pokemon-reference" > Storage > Create Database > Upstash (Redis), free plan. Connect it to the project.
+2. Project > Settings > Environment Variables: add ADMIN_KEY with a password only you know.
+3. Redeploy: npx vercel --prod --yes
+To delete anyone's build, open a Pokemon page with ?admin=YOURKEY after the site address, then use its Delete button.

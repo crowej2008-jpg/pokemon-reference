@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokémon reference</title>
+<meta name="claude:search" content="A phone-friendly reference for every Mythic, Supreme and Origin Pokémon, every Mythic Relic and every status effect, plus a list of which Pokémon apply each control. Search any Pokémon to read its skills, exclusive trinket and Potential rows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1317);--card:light-dark(#ffffff,#151c22);--soft:light-dark(#f3f5f7,#1b242b);--line:light-dark(#e3e7eb,#26313a);--ink:light-dark(#14202a,#e9eef2);--mute:light-dark(#5d6b77,#9aa8b4);--band:light-dark(#0f3b4c,#0b2a36);--hot:#ff5d47;--acc:#245c86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}button{font:inherit;color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body>
+
+<style>
+header.top{background:var(--band);color:#fff;padding:22px 0 0}
+header.top h1{font-size:clamp(30px,8vw,44px);font-weight:800;letter-spacing:-.5px}
+header.top p{margin:6px 0 0;color:#cfe3ea;font-size:15px}
+.tabs{display:flex;gap:6px;margin-top:18px}
+.tabs{gap:2px!important;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;padding:0 12px!important;min-height:44px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#cfe3ea;font-weight:600;font-size:13.5px;padding:0 2px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.bar input{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--soft);color:var(--ink)}
+.bar input:focus{outline:2px solid var(--hot);outline-offset:1px}
+.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="top"><div class="wrap">
+<div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1">Pokémon reference</h1><button id="theme" type="button" aria-label="Change colour theme" style="flex:none;min-height:44px;min-width:44px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:14px;padding:0 12px;cursor:pointer">Auto</button></div>
+<p id="sub">Controls · Pokémon · Relics · Status</p>
+<nav class="tabs" role="tablist">
+<button id="tab-controls" role="tab" aria-selected="true">Controls</button>
+<button id="tab-debuffs" role="tab" aria-selected="false">Debuffs</button>
+<button id="tab-buffs" role="tab" aria-selected="false">Buffs</button>
+<button id="tab-rage" role="tab" aria-selected="false">Rage</button>
+<button id="tab-cleanse" role="tab" aria-selected="false">Cleanse</button>
+<button id="tab-mons" role="tab" aria-selected="false">Pokémon</button>
+<button id="tab-relics" role="tab" aria-selected="false">Relics</button>
+<button id="tab-gear" role="tab" aria-selected="false">Gear</button>
+<button id="tab-status" role="tab" aria-selected="false">Status</button>
+<button id="tab-guide" role="tab" aria-selected="false">About</button>
+</nav>
+</div></header>
+<div class="bar" id="bar"><div class="wrap">
+<input id="q" type="search" placeholder="Search controls or Pokémon" autocomplete="off">
+<div class="chips" id="chips" hidden></div>
+</div></div>
+
+<style>
+main{padding:14px 0 60px}
+.list{display:grid;gap:10px}
+.tcard{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-decoration:none}
+.num{flex:none;width:44px;height:44px;border-radius:12px;color:#fff;display:grid;place-items:center;font:800 18px Outfit,sans-serif}
+.tcard h3{font-size:19px;font-weight:700}
+.tcard .core{color:var(--mute);font-size:14px;margin-top:2px}
+.tcard .who{font-size:14px;margin-top:6px;color:var(--ink)}
+.star{color:#e5a100}
+.mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none}
+.mrow b{font-size:16px;font-weight:600}
+.mrow small{display:block;color:var(--mute);font-size:13px}
+.q{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}
+.q-Origin{background:#b07d0a}.q-Mythic{background:#7a4ca8}.q-Supreme{background:#2b6aa6}.q-Standard,.q-Epic{background:#5f6f7c}.q-Legendary{background:#c2570c}
+.letter{font:800 15px Outfit,sans-serif;color:var(--mute);margin:14px 2px 2px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+</style>
+<main><div class="wrap" id="view"><p class="empty">Loading builds…</p></div></main>
+
+<style>
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.hero{margin:12px -16px 0;padding:22px 16px;color:#fff}
+.hero .k{font-size:13px;font-weight:700;opacity:.85}
+.hero h2{font-size:clamp(28px,7vw,40px);font-weight:800;margin-top:4px}
+.hero p{margin:10px 0 0;font-size:15px;line-height:1.5;opacity:.95}
+.sec{margin-top:24px}
+.sec>h3{font-size:20px;font-weight:700;margin-bottom:10px}
+.line{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.line .lbl{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--mute);margin-top:4px}
+.tile{padding:10px;border-radius:12px;background:var(--soft);text-decoration:none;font-size:14px;font-weight:600;line-height:1.25;min-height:58px}
+.tile small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:3px}
+.build{border:1px solid var(--line);border-radius:18px;background:var(--card);margin-top:12px;overflow:hidden;scroll-margin-top:80px}
+.build>summary{list-style:none;display:flex;gap:10px;align-items:center;padding:14px;cursor:pointer;min-height:56px}
+.build>summary::-webkit-details-marker{display:none}
+.build>summary h4{margin:0;font:700 18px Outfit,sans-serif}
+.build>summary small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.build>summary .chev{margin-left:auto;flex:none;transition:transform .2s;color:var(--mute)}
+.build[open]>summary .chev{transform:rotate(180deg)}
+.dot{flex:none;width:10px;align-self:stretch;border-radius:6px}
+.body{padding:0 14px 16px}
+dl.kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:0;margin:0;font-size:14.5px}
+dl.kv dt,dl.kv dd{padding:7px 0;border-top:1px solid var(--line);margin:0}
+dl.kv dt{color:var(--mute);padding-right:10px}
+dl.kv dd{font-weight:600}
+.sub{font:700 13px Inter,sans-serif;color:var(--mute);margin:14px 0 6px}
+ol.pot{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ol.pot li{background:var(--soft);border-radius:10px;padding:7px 8px;font-size:13px;font-weight:600;line-height:1.25}
+ol.pot li span{display:block;color:var(--mute);font-size:11px;font-weight:600}
+ol.pot li.off{opacity:.55}
+.note{font-size:14.5px;line-height:1.55;margin:0}
+.note b{font-weight:700}
+.box{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:8px;font-size:14.5px}
+.box b{display:block;margin-bottom:2px}
+.ess{display:grid;gap:8px}
+.ess div{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.ess i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 13px Inter;font-style:normal}
+.skill{border-top:1px solid var(--line);padding:12px 0}
+.skill .t{font-size:12px;font-weight:700;color:var(--mute)}
+.skill h5{margin:2px 0 4px;font:700 17px Outfit,sans-serif}
+.skill p{margin:0;font-size:14.5px;line-height:1.55}
+.pr{border-top:1px solid var(--line);padding:10px 0}
+.pr>b{font-size:12px;color:var(--mute)}
+.pr .opts{display:grid;gap:6px;margin-top:6px}
+.pr .opts div{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.45}
+.pr .opts div strong{display:block;font-size:14.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span,.tags a{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none}
+.inteams{display:grid;gap:8px}
+.stat{display:grid;grid-template-columns:4.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:6px 0;font-size:14.5px}.stat b{font-weight:600;color:var(--mute)}.stat i{display:block;height:10px;border-radius:6px;background:var(--soft);overflow:hidden}.stat i span{display:block;height:100%;border-radius:6px}.stat em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.sortrow{display:flex;gap:6px;align-items:center;margin:2px 0 6px;font-size:13px;color:var(--mute)}
+.cbc{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;margin-top:8px}.cbc h4{margin:0;font:700 16px Outfit,sans-serif}.cbc .meta{color:var(--mute);font-size:13px;margin-top:2px}.cbc dl{display:grid;grid-template-columns:minmax(0,6.5em) minmax(0,1fr);margin:8px 0 0;font-size:14px}.cbc dt,.cbc dd{margin:0;padding:4px 0;border-top:1px solid var(--line)}.cbc dt{color:var(--mute)}.cbc p{margin:8px 0 0;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cbf{display:grid;gap:8px;margin-top:10px}.cbf label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}.cbf input,.cbf select,.cbf textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}.cbf textarea{min-height:90px;resize:vertical}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--hot);color:#fff;font-weight:700;font-size:15px;cursor:pointer}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.6}
+.foot{color:var(--mute);font-size:13px;margin-top:30px;line-height:1.5}
+@media(min-width:700px){ol.pot li{font-size:14px}.line .tile{font-size:15px}}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const PRE=['Mega ','Shiny M.','Shiny ','Dark ','Gigantamax ','Wind God ','Primal '];
+const base=n=>{for(const p of PRE)if(n.startsWith(p))return n.slice(p.length);return n};
+const TABS=['controls','debuffs','buffs','rage','cleanse','mons','relics','gear','status','guide'];
+const PH={buffs:'Search buffs or Pokémon',rage:'Search Rage or Pokémon',cleanse:'Search cleanses, immunities or Pokémon',gear:'Search orb sets, Soul-heart sets or held items',debuffs:'Search debuffs or Pokémon',controls:'Search controls or Pokémon',mons:'Search Pokémon, skills or roles',relics:'Search Relics',status:'Search status effects (Burn, Rain, Freeze…)'};
+let sf='All',shown=60,D=null,tab='controls',qf='All',sortBy='az',MX=null;
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function setTab(t){tab=t;for(const b of TABS)$('#tab-'+b).setAttribute('aria-selected',b===t);st.set('tab',t);$('#chips').hidden=t!=='mons';$('#bar').hidden=t==='guide';if(PH[t])$('#q').placeholder=PH[t];}
+function monLink(n){return '#p-'+slug(n)}
+
+function controlsView(q){
+  const sec=D.controls.map(c=>[c,c[2].filter(r=>!q||(c[0]+' '+r.slice(0,4).join(' ')).toLowerCase().includes(q))]).filter(x=>x[1].length);
+  if(!sec.length)return '<p class="empty">No control or Pokémon matches that search.</p>';
+  return '<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:10px">Which Pokémon apply each control. Built from the base-form skill text of Mythic, Supreme and Origin Pokémon, so Mega forms may differ. Tap a name to open its page.</p>'+sec.map(([c,rs])=>`<div class="sec" style="margin-top:18px"><h3>${esc(c[0])}</h3><p class="note" style="color:var(--mute);font-size:14px;margin:2px 0 8px">${esc(c[1])}</p><div class="list" style="gap:8px">${rs.map(r=>`<${r[4]?'a href="'+monLink(r[4])+'"':'div'} class="mrow" style="align-items:flex-start"><div style="flex:1"><b>${esc(r[0])}</b><small style="color:var(--ink);margin-top:2px">${esc(r[3])}</small><small>${esc([r[1]&&r[1]+' class',r[2]].filter(Boolean).join(' · '))}${r[4]&&r[4]!==r[0]?' · page: '+esc(r[4]):''}</small></div>${r[5]==='Legendary'||r[5]==='Epic'?`<span class="q q-${esc(r[5])}">${esc(r[5])}</span>`:''}</${r[4]?'a':'div'}>`).join('')}</div></div>`).join('');
+}
+const DNOTE='Pokémon whose skills, plates or trinkets put a debuff on enemies, grouped by effect. Controls like Stun and Freeze are on the Controls tab.';
+const BNOTE='Pokémon that help their own side: shields, healing, stat boosts, damage reduction and extra actions.';
+const RNOTE='Rage fills a Pokémon toward its Ult. These are the Pokémon that give Rage, take it away, or change the Rage rules.';
+const CNOTE='Cleanses, control immunity and resistance. Immunities here are the ones the Controls tab leaves out.';
+function catView(key,q,note){
+  const sec=D[key].map(c=>[c,c[2].filter(r=>!q||(c[0]+' '+r[0]+' '+r[5]).toLowerCase().includes(q))]).filter(x=>x[1].length);
+  if(!sec.length)return '<p class="empty">No match for that search.</p>';
+  return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:10px">${esc(note)} Found by reading skill text, so check the line under each name and tell me about any that look wrong.</p>`+sec.map(([c,rs])=>`<details class="build" style="margin-top:10px"><summary><span class="dot" style="background:#245c86"></span><div><h4>${esc(c[0])}</h4><small>${esc(c[1])} · ${rs.length} Pokémon</small></div><svg class="chev" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body"><div class="list" style="gap:8px">${rs.map(r=>`<a class="mrow" style="align-items:flex-start" href="${monLink(r[0])}"><div style="flex:1"><b>${esc(r[0])}</b><small style="color:var(--ink);margin-top:2px">${esc(r[5])}</small><small>${esc(r[4])} · ${esc(r[2])} · ${esc(r[3])}</small></div><span class="q q-${esc(r[1])}">${esc(r[1])}</span></a>`).join('')}</div></div></details>`).join('');
+}
+function gearView(q){
+  const G=D.gear,m=t=>!q||t.toLowerCase().includes(q);
+  const orbs=G.orbs.filter(o=>m(o[0]+' '+o[1].join(' ')+' '+o[2].map(t=>t[1].join(' ')).join(' ')));
+  const hearts=G.hearts.filter(h=>m(h[0]+' '+h[1].map(t=>t[1]).join(' ')));
+  const held=G.held.filter(h=>m(h[0]+' '+h[1].join(' ')));
+  if(!orbs.length&&!hearts.length&&!held.length)return '<p class="empty">No gear matches that search.</p>';
+  const box=(t,b)=>`<div class="box"><b>${esc(t)}</b>${b}</div>`;
+  return `<div class="sec" style="margin-top:6px"><h3>Orb sets</h3><p class="note" style="color:var(--mute);font-size:14px;margin-bottom:8px">Each set needs its orbs equipped. The number is how many orb levels it takes to unlock that bonus.</p>${orbs.map(o=>box(o[0],`${esc(o[1].join(' + '))}<br>${o[2].map(t=>`<span style="color:var(--mute)">Tier ${esc(t[0])}:</span> ${esc(t[1].join(', '))}`).join('<br>')}`)).join('')}</div>
+  <div class="sec"><h3>Soul-heart sets</h3>${hearts.map(h=>box(h[0],h[1].map(t=>`<span style="color:var(--mute)">${esc(t[0])} pieces:</span> ${esc(t[1])}`).join('<br>'))).join('')}</div>
+  <div class="sec"><h3>Recommended held-item lines</h3><p class="note" style="color:var(--mute);font-size:14px;margin-bottom:8px">The extra lines the game suggests rolling for each Pokémon.</p>${held.map(h=>box(h[0],esc(h[1].join(' · ')))).join('')}</div>`;
+}
+function listTeams(q){
+  const t=D.teams.filter(x=>!q||(x.title+' '+x.core+' '+x.m.map(m=>m.name).join(' ')).toLowerCase().includes(q));
+  if(!t.length)return '<p class="empty">No team matches that search.</p>';
+  return '<div class="list">'+t.map(x=>{const c=x.m.filter(m=>m.carry).map(m=>m.name);return `<a class="tcard" href="#t${x.n}"><span class="num" style="background:${esc(x.acc)}">${esc(x.n)}</span><div><h3>${esc(x.title)}</h3><div class="core">${esc(x.core)}${c.length?` · <span class="star">★</span> ${esc(c.join(' & '))}`:''}</div><div class="who">${x.m.map(m=>esc(m.name)).join(' · ')}</div></div></a>`}).join('')+'</div>';
+}
+function listMons(q){
+  let m=D.mons.filter(x=>(qf==='All'||x.q===qf)&&(!q||(x.name+' '+x.role+' '+x.fac+' '+x.sk.map(s=>s[1]).join(' ')).toLowerCase().includes(q)));
+  const bySpd=sortBy==='spd';m.sort(bySpd?(a,b)=>b.st.SPD-a.st.SPD||base(a.name).localeCompare(base(b.name)):(a,b)=>base(a.name).localeCompare(base(b.name))||a.name.localeCompare(b.name));
+  if(!m.length)return '<p class="empty">No Pokémon matches that search.</p>';
+  let out='',L='';
+  for(const x of m){const l=bySpd?'SPD '+x.st.SPD:base(x.name)[0].toUpperCase();if(l!==L){L=l;out+=`<div class="letter">${esc(l)}</div>`}
+    out+=`<a class="mrow" href="${monLink(x.name)}"><div style="flex:1"><b>${esc(x.name)}</b><small>SPD ${x.st.SPD} · ${esc(x.fac)} · ${esc(x.cls)} · ${esc(x.role)}${x.used.length?` · in ${x.used.length} team${x.used.length>1?'s':''}`:''}</small></div><span class="q q-${esc(x.q)}">${esc(x.q)}</span></a>`}
+  return `<div class="sortrow">Sort by <span class="chips" style="margin:0"><button data-s="az" aria-pressed="${!bySpd}">A–Z</button><button data-s="spd" aria-pressed="${bySpd}">Speed</button></span></div>`+'<div class="list" style="gap:8px">'+out+'</div>';
+}
+
+function relicsView(q){
+  const r=D.relics.filter(x=>!q||(x.n+' '+x.art+' '+x.grp+' '+x.a1+' '+x.am+' '+x.sub.map(z=>z.join(' ')).join(' ')).toLowerCase().includes(q));
+  if(!r.length)return '<p class="empty">No Relic matches that search.</p>';
+  const used=n=>{let c=0;for(const t of D.teams)for(const m of t.m){if(m.build.some(b=>b[0]==='Relic'&&b[1]===n))c++}return c};
+  return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:10px">The 18 Mythic Relics, with the text at star 1 and at max star (${r[0].max}). Group bonuses are listed at the bottom.</p><div class="list" style="gap:10px">`+r.map(x=>`<details class="build"><summary><span class="dot" style="background:#7a4ca8"></span><div><h4>${esc(x.n)}</h4><small>${esc(x.grp)}${x.art!==x.n?' · also called '+esc(x.art):''}${used(x.n)?` · main Relic in ${used(x.n)} builds`:''}</small></div><svg class="chev" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+  <div class="sub">Star 1</div><p class="note">${esc(x.a1)}</p>${x.a1g&&x.a1g!==x.a1?`<p class="note" style="color:var(--mute);margin-top:6px">${esc(x.a1g)}</p>`:''}
+  <div class="sub">Max star (${x.max})</div><p class="note">${esc(x.am)}</p>${x.amg&&x.amg!==x.am?`<p class="note" style="color:var(--mute);margin-top:6px">${esc(x.amg)}</p>`:''}
+  ${x.sub.map(z=>`<div class="box"><b>${esc(z[0])}</b>${esc(z[1])}</div>`).join('')}
+  </div></details>`).join('')+`</div><div class="sec"><h3>Group bonuses</h3>${D.rgroups.map(g=>`<div class="box"><b>${esc(g[0])}</b>${esc(g[1].join(' '))}</div>`).join('')}</div>`;
+}
+function statusView(q){
+  let s=D.status.filter(x=>(sf==='All'||x[1]===sf[0].toLowerCase())&&(!q||(x[0]+' '+x[4]).toLowerCase().includes(q)));
+  const tot=s.length; s=s.slice(0,shown);
+  const chips=`<div class="sortrow"><span class="chips" style="margin:0">${['All','Buff','Debuff'].map(c=>`<button data-sf="${c}" aria-pressed="${sf===c}">${c}</button>`).join('')}</span><span>${tot} found</span></div>`;
+  if(!tot)return chips+'<p class="empty">No status effect matches that search.</p>';
+  return chips+'<div class="list" style="gap:8px">'+s.map(x=>`<div class="mrow" style="align-items:flex-start"><div style="flex:1"><b>${esc(x[0])}</b><small style="color:var(--ink);margin-top:2px">${esc(x[4])}</small><small>${x[3]?`Up to ${x[3]} stacks · `:''}${x[2]==='c'?'Can be cleansed':'Cannot be removed'}</small></div><span class="q" style="background:${x[1]==='b'?'#2f8f5b':x[1]==='d'?'#b4443a':'#5f6f7c'}">${x[1]==='b'?'Buff':x[1]==='d'?'Debuff':'Other'}</span></div>`).join('')+'</div>'+(tot>shown?`<p style="text-align:center"><button class="back" data-more="1">Show 60 more</button></p>`:'');
+}
+function guide(){
+  return `<div class="sec" style="margin-top:6px"><h3>About</h3><p class="note">${esc(D.intro)}</p></div>
+  <div class="sec"><h3>Tabs</h3>${[['Controls','Every control and the Pokémon that apply it, with chance and trigger.'],['Debuffs','Burn, poison, healing cuts, stat cuts, Rage drain and more, by Pokémon.'],['Buffs','Shields, healing, stat boosts, damage reduction and extra actions.'],['Rage','Who fills Rage, who drains it, and who changes the rules.'],['Cleanse','Cleanses, control immunity and resistance.'],['Pokémon','Stats, skills, exclusive trinket and Potential rows. Includes Epic and Legendary Pokémon.'],['Relics','All 18 Mythic Relics with star and group bonuses.'],['Gear','Orb sets, Soul-heart sets and recommended held-item lines.'],['Status','Every buff and debuff with its stacks and whether it can be cleansed.']].map(t=>`<div class="box"><b>${t[0]}</b>${t[1]}</div>`).join('')}</div>
+  <div class="sec"><h3>Caveats</h3><div class="box"><b>Found by reading text</b>The Controls, Debuffs, Buffs, Rage and Cleanse lists come from skill text, so a Pokémon that words an effect differently can be missing.</div><div class="box"><b>Base forms</b>The Controls list uses base-form skill text, so Mega forms may differ.</div></div>`;
+}
+function teamView(n){
+  const t=D.teams.find(x=>x.n===n);if(!t)return null;
+  const tile=(m,i)=>`<a class="tile" href="#b-${t.n}-${i}">${m.carry?'<span class="star">★</span> ':''}${esc(m.name)}<small>${esc(m.cls)} · ${esc(m.fac)}</small></a>`;
+  const cards=t.m.map((m,i)=>{
+    const kv=m.build.filter(r=>r[0]!=='Relic (backup)').map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+    const pot=m.pot.map((p,j)=>`<li class="${/inactive/i.test(p)?'off':''}"><span>Row ${j+1}</span>${esc(p.replace(/\s*\(inactive\)/i,''))}${/inactive/i.test(p)?' (inactive)':''}</li>`).join('');
+    return `<details class="build" id="b-${t.n}-${i}" ${m.carry?'open':''}><summary><span class="dot" style="background:${esc(t.acc)}"></span><div><h4>${m.carry?'<span class="star">★</span> ':''}${esc(m.name)}</h4><small>${esc(m.slot)} · ${esc(m.job)}</small></div><svg class="chev" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+    <dl class="kv">${kv}</dl>
+    <div class="box"><b>Backup Relic: ${esc(m.bk[0])}</b>${esc(m.bk[1])}</div>
+    <div class="sub">Potential, one pick per row</div><ol class="pot">${pot}</ol>
+    ${m.why?`<div class="sub">Why these picks</div><p class="note">${esc(m.why)}</p>`:''}
+    <p class="note" style="margin-top:10px"><a href="${monLink(m.name)}">All of ${esc(m.name)}'s skills →</a></p>
+    </div></details>`}).join('');
+  const ess=t.ess.length?`<div class="sec"><h3>Berry Essence priority</h3><div class="ess">${t.ess.map(r=>`<div><i style="background:${esc(t.acc)}">${esc(r[0])}</i><span><b>${esc(r[1])}</b><br>${esc(r[2])}</span></div>`).join('')}</div></div>`:'';
+  const chk=t.check.length?`<div class="sec"><h3>Check in game</h3>${t.check.map(c=>`<div class="box"><b>${esc(c[0].replace(/:\s*$/,''))}</b>${esc(c[1])}</div>`).join('')}</div>`:'';
+  return `<a class="back" href="#teams">← All teams</a>
+  <div class="hero" style="background:${esc(t.acc)}"><div class="k">Team ${esc(t.n)} · ${esc(t.core)}</div><h2>${esc(t.title)}</h2><p>${esc(t.intro)}</p></div>
+  <div class="sec"><h3>Lineup</h3><div class="line"><div class="lbl">Front row</div>${t.m.slice(0,3).map((m,i)=>tile(m,i)).join('')}<div class="lbl">Back row</div>${t.m.slice(3).map((m,i)=>tile(m,i+3)).join('')}</div></div>
+  <div class="sec"><h3>Builds</h3><p class="note" style="color:var(--mute);font-size:14px">Tap a Pokémon to open or close its build.</p>${cards}</div>${ess}${chk}`;
+}
+const QA={Origin:'#b07d0a',Mythic:'#7a4ca8',Supreme:'#2b6aa6',Legendary:'#c2570c',Epic:'#5f6f7c',Standard:'#5f6f7c'};
+function monView(s){
+  const x=D.mons.find(m=>slug(m.name)===s);if(!x)return null;
+  const tr=x.tr?`<div class="skill"><div class="t">Exclusive trinket (Lv 40)</div><h5>${esc(x.tr.n)}</h5><p>${esc(x.tr.d)}${x.tr.mat?` <span style="color:var(--mute)">(${esc(x.tr.mat)})</span>`:''}</p></div>`:'';
+  const used=x.used.length?`<div class="inteams">${x.used.map(([n,c])=>{const t=D.teams.find(z=>z.n===n);return `<a class="tcard" href="#t${n}"><span class="num" style="background:${esc(t.acc)}">${esc(n)}</span><div><h3>${esc(t.title)}</h3><div class="core">${esc(t.core)}${c?' · <span class="star">★</span> carry':''}</div></div></a>`}).join('')}</div>`:'<p class="note" style="color:var(--mute)">Not in a team yet.</p>';
+  return `<a class="back" href="#mons">← All Pokémon</a>
+  <div class="hero" style="background:${QA[x.q]}"><div class="k">${esc(x.q)} · ${esc(x.fac)} · ${esc(x.cls)} class</div><h2>${esc(x.name)}</h2><div class="tags"><span>${esc(x.role)}</span>${x.rage.map(r=>`<span>${esc(r)}</span>`).join('')}</div></div>
+  <div class="sec"><h3>Base stats</h3><p class="note" style="color:var(--mute);font-size:14px">At max stars (${x.st.star}) and level ${x.st.lv}, before orbs, Relics, Soul Hearts and other gear. Official numbers from the game files. Bars compare against the highest of all ${D.mons.length}.</p>${[['HP','HP'],['P.ATK','PATK'],['S.ATK','SATK'],['P.DEF','PDEF'],['S.DEF','SDEF'],['SPD','SPD']].map(([l,k])=>`<div class="stat"><b>${l}</b><i><span style="width:${Math.round(x.st[k]/MX[k]*100)}%;background:${QA[x.q]}"></span></i><em>${x.st[k].toLocaleString()}</em></div>`).join('')}</div>
+    <div class="sec"><h3>Skills</h3>${x.sk.map(k=>`<div class="skill"><div class="t">${esc(k[0])}</div><h5>${esc(k[1])}</h5><p>${esc(k[2])}</p></div>`).join('')}${tr}</div>
+  ${(()=>{const h=D.gear.held.find(z=>z[0]===x.name);return h?`<div class="sec"><h3>Held-item lines</h3><p class="note">${esc(h[1].join(' · '))}</p></div>`:''})()}
+  <div class="sec" id="cb"><h3>Community builds</h3><div id="cbBody"><p class="note" style="color:var(--mute)">Loading builds…</p></div></div>
+  <div class="sec"><h3>Potential</h3>${x.pot.length?'<p class="note" style="color:var(--mute);font-size:14px">Pick one option in each row.</p>':''}${x.pot.length?'':`<p class="note">${(x.q==='Standard'||x.q==='Epic')?'Epic Pokémon have no Potential rows.':'No Potential.'}</p>`}${x.pot.map((r,i)=>`<div class="pr"><b>Row ${i+1}</b><div class="opts">${r.map(o=>`<div><strong>${esc(o[0])}</strong>${o[1]&&o[1]!==o[0]?esc(o[1]):''}</div>`).join('')}</div></div>`).join('')}</div>`;
+}
+const OWN=(()=>{let o=st.get('owner');if(!o||o.length<16){o=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');st.set('owner',o)}return o})();
+const MINE=new Set((()=>{try{return JSON.parse(st.get('mine')||'[]')}catch(e){return []}})());const saveMine=()=>st.set('mine',JSON.stringify([...MINE].slice(-200)));
+const ADMIN_KEY=new URLSearchParams(location.search).get('admin')||'';
+const opt=(a,sel)=>'<option value="">None</option>'+a.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+function buildCard(b){
+  const rows=[['Orbs',b.orbs],['Soul-heart',b.heart],['Held items',b.held],['Relic',b.relic],['Trinket',b.trinket],['Team',b.team]].filter(r=>r[1]);
+  return `<div class="cbc"><h4>${esc(b.title||'Untitled build')}</h4><div class="meta">${esc(b.author||'Someone')} · ${new Date(b.at).toLocaleDateString()}</div>${rows.length?'<dl>'+rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>':''}${b.notes?`<p>${esc(b.notes)}</p>`:''}${MINE.has(b.id)||ADMIN_KEY?`<p style="margin-top:8px"><button class="btn ghost" data-del="${esc(b.id)}" style="min-height:36px;font-size:13px">Delete</button></p>`:''}</div>`;
+}
+async function loadBuilds(slugName){
+  const box=document.getElementById('cbBody');if(!box)return;
+  const api=async(method,body)=>{const r=await fetch('/api/builds?mon='+encodeURIComponent(slugName),{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');return j};
+  const orbN=D.gear.orbs.map(o=>o[0]),heartN=D.gear.hearts.map(h=>h[0]),relicN=D.relics.map(r=>r.n),monN=D.mons.map(m=>m.name);
+  let list=[],err='';
+  try{list=(await api('GET')).builds}catch(e){err=e.message}
+  if(document.getElementById('cbBody')!==box)return;
+  const mine=new Set();
+  const draw=()=>{
+    box.innerHTML=(err?`<p class="note" style="color:var(--mute)">${esc(err.includes('not connected')?'Shared builds are not switched on yet.':'Couldn’t load builds. '+err)}</p>`:'')
+     +(list.length?list.map(buildCard).join(''):(err?'':'<p class="note" style="color:var(--mute)">No builds yet. Be the first to add one.</p>'))
+     +(err?'':`<details class="build" style="margin-top:12px"><summary><div><h4>Add your build</h4><small>Anyone with this link can see it</small></div><svg class="chev" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><form class="cbf body" id="cbForm" autocomplete="off">
+      <label>Build name<input name="title" maxlength="80" placeholder="Example: Tank for turn 4 burst"></label>
+      <label>Your name<input name="author" maxlength="40" value="${esc(st.get('author')||'')}" placeholder="So friends know who posted it"></label>
+      <label>Orb set<select name="orbs">${opt(orbN)}</select></label>
+      <label>Soul-heart set<select name="heart">${opt(heartN)}</select></label>
+      <label>Held-item lines<input name="held" maxlength="200" placeholder="Example: Crit Res, Block, Control Res"></label>
+      <label>Relic<select name="relic">${opt(relicN)}</select></label>
+      <label>Trinket<select name="trinket"><option value="">None</option><option>Level 10</option><option>Level 20</option><option>Level 30</option><option>Level 40</option></select></label>
+      <label>Team it works with<input name="team" maxlength="200" list="monlist" placeholder="Example: Mega Drampa, Mega Palkia"><datalist id="monlist">${monN.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+      <label>Notes<textarea name="notes" maxlength="1200" placeholder="Why this build, what it needs, what to watch for"></textarea></label>
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;height:1px;width:1px;opacity:0" aria-hidden="true">
+      <p class="note" id="cbMsg" role="status" style="color:var(--mute)"></p><button class="btn" type="submit">Post build</button></form></details>`);
+  };
+  draw();
+  box.addEventListener('submit',async e=>{
+    e.preventDefault();const f=e.target,fd=Object.fromEntries(new FormData(f)),m=f.querySelector('#cbMsg'),btn=f.querySelector('button[type=submit]');
+    st.set('author',fd.author||'');btn.disabled=true;m.textContent='Posting…';
+    try{const j=await api('POST',{...fd,owner:OWN});list.unshift(j.build);MINE.add(j.build.id);saveMine();draw()}catch(x){m.textContent=x.message;btn.disabled=false}
+  });
+  box.addEventListener('click',async e=>{
+    const d=e.target.closest('[data-del]');if(!d)return;
+    if(!confirm('Delete this build?'))return;
+    try{await api('DELETE',{id:d.dataset.del,owner:OWN,admin:ADMIN_KEY});list=list.filter(b=>b.id!==d.dataset.del);draw()}catch(x){alert(x.message)}
+  });
+}
+function render(){
+  const h=decodeURIComponent(location.hash.slice(1));const q=$('#q').value.trim().toLowerCase();let html=null;
+  if(h.startsWith('p-')){html=monView(h.slice(2));$('#bar').hidden=true}
+  if(html){$('#view').innerHTML=html;window.scrollTo(0,0);if(h.startsWith('p-'))loadBuilds(h.slice(2));return}
+  if(TABS.includes(h))setTab(h); else setTab(tab);
+  $('#view').innerHTML=tab==='controls'?controlsView(q):tab==='debuffs'?catView('debuffs',q,DNOTE):tab==='buffs'?catView('buffs',q,BNOTE):tab==='rage'?catView('rage',q,RNOTE):tab==='cleanse'?catView('cleanse',q,CNOTE):tab==='gear'?gearView(q):tab==='mons'?listMons(q):tab==='relics'?relicsView(q):tab==='status'?statusView(q):guide();
+}
+$('#chips').innerHTML=['All','Origin','Supreme','Mythic','Legendary','Epic'].map(c=>`<button aria-pressed="${c==='All'}" data-c="${c}">${c}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qf=b.dataset.c;for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);render()});
+for(const t of TABS)$('#tab-'+t).addEventListener('click',()=>{if(location.hash==='#'+t){setTab(t);render()}else location.hash=t});
+$('#q').addEventListener('input',()=>{shown=60;if(tab==='guide')setTab('controls');render()});
+$('#view').addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){shown+=60;render();return}const f=e.target.closest('[data-sf]');if(f){sf=f.dataset.sf;shown=60;render();return}const b=e.target.closest('[data-s]');if(!b)return;sortBy=b.dataset.s;render()});
+window.addEventListener('hashchange',render);
+const TH=['auto','dark','light'];let th=st.get('theme');if(!TH.includes(th))th='auto';
+function applyTheme(){const r=document.documentElement;if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);$('#theme').textContent={auto:'Auto',dark:'Dark',light:'Light'}[th];$('#theme').setAttribute('aria-label','Colour theme: '+th+'. Tap to change.')}
+$('#theme').addEventListener('click',()=>{th=TH[(TH.indexOf(th)+1)%3];st.set('theme',th);applyTheme()});applyTheme();
+tab=st.get('tab');if(!TABS.includes(tab))tab='controls';
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;MX={};for(const k of ['HP','PATK','SATK','PDEF','SDEF','SPD'])MX[k]=Math.max(...d.mons.map(m=>m.st[k]));$('#sub').textContent=`${d.mons.length} Pokémon · controls, debuffs, buffs, Rage, gear`;render()}).catch(()=>{$('#view').innerHTML='<p class="empty">Couldn’t load the builds. Pull down to refresh.</p>'});
+}
+</script>
+</body>
+</html>
