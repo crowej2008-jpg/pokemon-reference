@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
 const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 const ADMIN = process.env.ADMIN_KEY || '';
-const MODES = ['pvp', 'pve', 'boss'];
+const MODE_OK = /^(pvp|pve|boss|class-(atk|def|skill)|job-(single|aoe|tank|control|heal|buff|debuff|rage))$/;
 const TIERS = ['S', 'A', 'B', 'C', 'D'];
 const VOTES_PER_HOUR = 150;
 
@@ -24,8 +24,8 @@ module.exports = async (req, res) => {
   if (!URL_ || !TOKEN) return res.status(503).json({ error: 'Storage is not connected yet.' });
   try {
     const q = req.query || {};
-    const mode = clip(q.mode, 10).toLowerCase();
-    if (!MODES.includes(mode)) return res.status(400).json({ error: 'Bad mode.' });
+    const mode = clip(q.mode, 20).toLowerCase();
+    if (!MODE_OK.test(mode)) return res.status(400).json({ error: 'Bad mode.' });
     const key = m => 'tv:' + mode + ':' + m;
 
     if (req.method === 'GET') {
