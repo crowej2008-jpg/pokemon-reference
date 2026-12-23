@@ -1,5 +1,30 @@
-Shared builds need a small database. One-time setup in the Vercel dashboard:
-1. Open your project "pokemon-reference" > Storage > Create Database > Upstash (Redis), free plan. Connect it to the project.
-2. Project > Settings > Environment Variables: add ADMIN_KEY with a password only you know.
-3. Redeploy: npx vercel --prod --yes
-To delete anyone's build, open a Pokemon page with ?admin=YOURKEY after the site address, then use its Delete button.
+PUBLIC RELEASE SETUP (Discord sign-in + admin panel)
+Keep every secret in Vercel only. Never paste a secret into chat, a file in this repo, or a screenshot.
+
+1. Make the Discord app
+   - Go to https://discord.com/developers/applications > New Application.
+   - OAuth2 page: copy the Client ID. Press "Reset Secret" and copy the Client Secret.
+   - OAuth2 > Redirects > Add: https://pokemon-reference.vercel.app/api/auth/callback
+     (add the same path on any custom domain you use, exactly, no trailing slash)
+   - You do not need a bot. Only the "identify" scope is used (plus "guilds" if you limit sign-in to one server).
+
+2. Collect three more values
+   - Your Discord User ID: Discord > Settings > Advanced > turn on Developer Mode, then right-click your name > Copy User ID. Several admins: separate IDs with commas.
+   - (Optional) The server's ID: right-click the server icon > Copy Server ID. If set, only members of that server can sign in.
+   - A session secret: any random string of 32+ characters (use your password manager's generator).
+
+3. Vercel > project "pokemon-reference" > Settings > Environment Variables (Production). Add:
+   DISCORD_CLIENT_ID      the Client ID
+   DISCORD_CLIENT_SECRET  the Client Secret
+   SESSION_SECRET         the random string
+   ADMIN_IDS              your Discord User ID
+   DISCORD_GUILD_ID       (optional) the server ID
+   SITE_URL               (optional) https://your-custom-domain, only if you use one
+   The database variables (UPSTASH_* or KV_*) stay as they are. ADMIN_KEY is no longer used; you can delete it.
+
+4. Redeploy (Deployments > ... > Redeploy). Open the site, press Sign in, then open the Admin tab.
+
+Admin tab: people who signed in, every build with the poster's Discord name and ID, block / unblock, delete builds,
+clear a tier list, and remove votes cast before sign-in existed.
+
+What the site stores about a signed-in person: Discord ID, display name, avatar id, first and last sign-in time. No email.

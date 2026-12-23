@@ -43,7 +43,7 @@ header.top p{margin:6px 0 0;color:#cfe3ea;font-size:15px}
 #tvm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}#tvm[hidden]{display:none}#tvm .sheet{width:100%;max-width:560px;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:85vh;overflow:auto}#tvm .tb{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}#tvm .tb button{min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:800 20px Outfit,sans-serif;cursor:pointer}#tvm .tb button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 </style>
 <header class="top"><div class="wrap">
-<div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1"><a href="#home" style="color:inherit;text-decoration:none">Pokémon reference</a></h1><button id="theme" type="button" aria-label="Change colour theme" style="flex:none;min-height:44px;min-width:44px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:14px;padding:0 12px;cursor:pointer">Auto</button></div>
+<div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1"><a href="#home" style="color:inherit;text-decoration:none">Pokémon reference</a></h1><button id="theme" type="button" aria-label="Change colour theme" style="flex:none;min-height:44px;min-width:44px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:14px;padding:0 12px;cursor:pointer">Auto</button><button id="acct" type="button" hidden style="flex:none;min-height:44px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:14px;padding:0 12px;cursor:pointer;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Sign in</button></div>
 <p id="sub">Effects · Pokémon · Community · Relics</p>
 <nav class="tabs" role="tablist">
 <button id="tab-home" role="tab" aria-selected="true">Home</button>
@@ -55,6 +55,7 @@ header.top p{margin:6px 0 0;color:#cfe3ea;font-size:15px}
 <button id="tab-gear" role="tab" aria-selected="false">Gear</button>
 <button id="tab-status" role="tab" aria-selected="false">Status</button>
 <button id="tab-guide" role="tab" aria-selected="false">About</button>
+<button id="tab-admin" role="tab" aria-selected="false" hidden>Admin</button>
 </nav>
 </div></header>
 <div class="bar" id="bar"><div class="wrap">
@@ -79,7 +80,7 @@ main{padding:14px 0 60px}
 .letter{font:800 15px Outfit,sans-serif;color:var(--mute);margin:14px 2px 2px}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 </style>
-<main><div class="wrap" id="view"><p class="empty">Loading builds…</p></div></main>
+<main><div class="wrap"><p id="lmsg" class="note" role="status" hidden style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:14px"></p></div><div class="wrap" id="view"><p class="empty">Loading builds…</p></div></main>
 
 <style>
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
@@ -146,13 +147,13 @@ const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 const PRE=['Mega ','Shiny M.','Shiny ','Dark ','Gigantamax ','Wind God ','Primal '];
 const base=n=>{for(const p of PRE)if(n.startsWith(p))return n.slice(p.length);return n};
 const SUB=['controls','debuffs','buffs','rage','cleanse'];
-const TOP=['home','effects','mons','tiers','community','relics','gear','status','guide'];
+const TOP=['home','effects','mons','tiers','community','relics','gear','status','guide','admin'];
 const TABS=[...SUB,...TOP];
 const PH={buffs:'Search buffs or Pokémon',rage:'Search Rage or Pokémon',cleanse:'Search cleanses, immunities or Pokémon',gear:'Search orb sets, Soul-heart sets or held items',debuffs:'Search debuffs or Pokémon',controls:'Search controls or Pokémon',mons:'Search Pokémon, skills or roles',relics:'Search Relics',status:'Search status effects (Burn, Rain, Freeze…)'};
 let tf='All',cf='All',sf='All',shown=60,D=null,tab='home',qf='All',sortBy='az',MX=null;
 const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-function setTab(t){tab=t;const top=SUB.includes(t)?'effects':t;for(const b of TOP)$('#tab-'+b).setAttribute('aria-selected',b===top);st.set('tab',t);$('#chips').hidden=t!=='mons';$('#bar').hidden=['guide','effects','community','home','tiers'].includes(t);if(PH[t])$('#q').placeholder=PH[t];}
+function setTab(t){tab=t;const top=SUB.includes(t)?'effects':t;for(const b of TOP)$('#tab-'+b).setAttribute('aria-selected',b===top);st.set('tab',t);$('#chips').hidden=t!=='mons';$('#bar').hidden=['guide','effects','community','home','tiers','admin'].includes(t);if(PH[t])$('#q').placeholder=PH[t];}
 function monLink(n){return '#p-'+slug(n)}
 
 function controlsView(q){
@@ -181,8 +182,7 @@ function jobSets(){if(JOBSET)return JOBSET;const g=(k,names)=>new Set(D[k].filte
   const J={control:g('controls'),heal:g('buffs',['Shields','Healing']),buff:g('buffs',['ATK raised','DEF raised','Damage reduction','Damage boost','Crit and block','Speed and extra actions']),debuff:g('debuffs',['Burn','Poison','Bleed','Frost and Hail','Curse and Nightmare','Healing reduced or blocked','ATK reduced','DEF reduced','More damage taken','Blind and accuracy','Crit reduced','Speed or action order']),rage:g('rage',['Rage gained','Rage kept or shared']),single:new Set(),aoe:new Set(),tank:new Set()};
   for(const m of D.mons){const t=ultTarget(m);if(t==='single')J.single.add(m.name);if(t==='aoe')J.aoe.add(m.name);if(m.cls==='DEF')J.tank.add(m.name)}return JOBSET=J}
 function inList(m,l){if(l==='pvp'||l==='pve'||l==='boss')return true;if(l.startsWith('type-'))return m.fac.toLowerCase()===l.slice(5);if(l.startsWith('class-'))return m.cls.toLowerCase()===l.slice(6);return jobSets()[l.slice(4)].has(m.name)}
-const myv=()=>{try{return JSON.parse(st.get('tv-'+tmode)||'{}')}catch(e){return{}}};
-const setmy=o=>st.set('tv-'+tmode,JSON.stringify(o));
+let TVMINE={};const myv=()=>TVMINE;const setmy=o=>{TVMINE=o};
 function tavg(c){const n=c.S+c.A+c.B+c.C+c.D;return n?(c.S*5+c.A*4+c.B*3+c.C*2+c.D)/n:0}
 function tiersView(){
   const mine=myv();
@@ -193,7 +193,7 @@ function tiersView(){
   g.N.sort((x,y)=>base(x[0].name).localeCompare(base(y[0].name)));
   const chip=([m,a,n])=>`<button class="tchip${mine[slug(m.name)]?' mine':''}" data-tmon="${esc(slug(m.name))}">${esc(m.name)}${n?`<small>${n}</small>`:''}</button>`;
   const row=(k,l)=>`<div class="trow t-${k}"><b>${l}</b><div>${g[k].map(chip).join('')||'<span class="note" style="color:var(--mute);padding:6px">Nothing here yet</span>'}</div></div>`;
-  return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:8px">Everyone can vote. Tap a Pokémon and pick a tier. Each person gets one vote per Pokémon on each list, and the list shows the average of everyone's votes. A ring around a name means you voted for it. The small number is how many votes it has.</p>
+  return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:8px">Sign in with Discord to vote. Tap a Pokémon and pick a tier. Each person gets one vote per Pokémon on each list, and the list shows the average of everyone's votes. A ring around a name means you voted for it. The small number is how many votes it has.</p>
   ${TLISTS.map(([g,L])=>`<p class="note" style="color:var(--mute);font-size:13px;margin:8px 0 0">${g}</p><div class="tmodes">${L.map(([k,l])=>`<button data-tmode="${k}" aria-pressed="${tmode===k}">${l}</button>`).join('')}</div>`).join('')}<p class="note" style="color:var(--mute);font-size:13px;margin:8px 0 0">Show rarity</p>
   <div class="tmodes">${TQ.map(c=>`<button data-tq="${c}" aria-pressed="${tq===c}">${c}</button>`).join('')}</div>
   ${TVERR?`<p class="note" style="color:var(--mute)">${esc(TVERR)}</p>`:''}${TV?'':'<p class="note" style="color:var(--mute)">Loading votes…</p>'}
@@ -202,7 +202,7 @@ function tiersView(){
 }
 async function loadTiers(){
   const m=tmode;TV=null;TVERR='';TVL=m;
-  try{const r=await fetch('/api/tiers?mode='+m);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');if(m!==tmode)return;TV=j.votes||{}}
+  try{const r=await fetch('/api/tiers?mode='+m);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');if(m!==tmode)return;TV=j.votes||{};TVMINE=j.mine||{}}
   catch(e){TV={};TVERR=String(e.message).includes('not connected')?'Voting is not switched on yet.':'Couldn’t load votes. '+e.message}
   if(m===tmode)TVL='';if(tab==='tiers')render();
 }
@@ -215,15 +215,15 @@ function tvSheet(sl){
       const b=e.target.closest('[data-tv]');if(!b)return;
       const sl2=el.dataset.sl,pick=b.dataset.tv,cur=myv()[sl2]||'',tier=pick===cur?'':pick;
       b.disabled=true;
-      try{const r=await fetch('/api/tiers?mode='+tmode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mon:sl2,tier,voter:OWN})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');
+      try{const r=await fetch('/api/tiers?mode='+tmode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mon:sl2,tier})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');
         TV=TV||{};TV[sl2]=j.counts;const o=myv();if(tier)o[sl2]=tier;else delete o[sl2];setmy(o);tvSheet(sl2);if(tab==='tiers'){const y=scrollY;render();scrollTo(0,y)}}
       catch(x){b.disabled=false;el.querySelector('#tvmsg').textContent=x.message}
     })}
   el.dataset.sl=sl;el.hidden=false;
   const n=c.S+c.A+c.B+c.C+c.D;
   el.innerHTML=`<div class="sheet" role="dialog" aria-label="Vote for ${esc(m.name)}"><h3 style="margin:0;font:700 20px Outfit,sans-serif">${esc(m.name)}</h3><p class="note" style="color:var(--mute);font-size:14px;margin:4px 0 0">${TLIST[tmode]} · ${n?`${n} vote${n>1?'s':''}: `+'SABCD'.split('').map(k=>`${k} ${c[k]}`).join(' · '):'No votes yet'}</p>
-  <div class="tb">${'SABCD'.split('').map(k=>`<button data-tv="${k}" aria-pressed="${mine===k}">${k}</button>`).join('')}</div>
-  <p class="note" style="color:var(--mute);font-size:13px;margin:0">${mine?'Your vote is '+mine+'. Tap it again to remove it.':'Tap a tier to vote.'}</p><p id="tvmsg" class="note" role="status" style="color:var(--mute)"></p>
+  ${ME.user?`<div class="tb">${'SABCD'.split('').map(k=>`<button data-tv="${k}" aria-pressed="${mine===k}">${k}</button>`).join('')}</div>
+  <p class="note" style="color:var(--mute);font-size:13px;margin:0">${mine?'Your vote is '+mine+'. Tap it again to remove it.':'Tap a tier to vote.'}</p>`:signPrompt('vote')}<p id="tvmsg" class="note" role="status" style="color:var(--mute)"></p>
   <p style="display:flex;gap:10px;margin-top:8px"><a class="btn ghost" href="#p-${esc(sl)}" data-tclose style="flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center">Open its page</a><button class="btn" data-tclose type="button" style="flex:1;min-height:44px">Done</button></p></div>`;
 }
 document.addEventListener('click',e=>{
@@ -315,7 +315,7 @@ function statusView(q){
 function guide(){
   return `<div class="sec" style="margin-top:6px"><h3>About</h3><p class="note">${esc(D.intro)}</p></div>
   <div class="sec"><h3>Tabs</h3>${[['Controls','Every control and the Pokémon that apply it, with chance and trigger.'],['Debuffs','Burn, poison, healing cuts, stat cuts, Rage drain and more, by Pokémon.'],['Buffs','Shields, healing, stat boosts, damage reduction and extra actions.'],['Rage','Who fills Rage, who drains it, and who changes the rules.'],['Cleanse','Cleanses, control immunity and resistance.'],['Pokémon','Stats, skills, exclusive trinket and Potential rows. Includes Epic and Legendary Pokémon.'],['Relics','All 18 Mythic Relics with star and group bonuses.'],['Gear','Orb sets, Soul-heart sets and recommended held-item lines.'],['Status','Every buff and debuff with its stacks and whether it can be cleansed.']].map(t=>`<div class="box"><b>${t[0]}</b>${t[1]}</div>`).join('')}</div>
-  <div class="sec"><h3>Caveats</h3><div class="box"><b>Found by reading text</b>The Controls, Debuffs, Buffs, Rage and Cleanse lists come from skill text, so a Pokémon that words an effect differently can be missing.</div><div class="box"><b>Base forms</b>The Controls list uses base-form skill text, so Mega forms may differ.</div></div>`;
+  <div class="sec"><h3>Caveats</h3><div class="box"><b>Found by reading text</b>The Controls, Debuffs, Buffs, Rage and Cleanse lists come from skill text, so a Pokémon that words an effect differently can be missing.</div><div class="box"><b>Base forms</b>The Controls list uses base-form skill text, so Mega forms may differ.</div><div class="box"><b>Signing in</b>Voting and posting builds need a Discord sign-in so each person gets one vote. The site keeps your Discord name, ID and picture, and nothing else (no email, no servers, no messages). Admins can remove builds and block accounts that cause trouble.</div></div>`;
 }
 function teamView(n){
   const t=D.teams.find(x=>x.n===n);if(!t)return null;
@@ -350,13 +350,10 @@ function monView(s){
   <div class="sec" id="cb"><h3>Community builds</h3><div id="cbBody"><p class="note" style="color:var(--mute)">Loading builds…</p></div></div>
   <div class="sec"><h3>Potential</h3>${x.pot.length?'<p class="note" style="color:var(--mute);font-size:14px">Pick one option in each row.</p>':''}${x.pot.length?'':`<p class="note">${(x.q==='Standard'||x.q==='Epic')?'Epic Pokémon have no Potential rows.':'No Potential.'}</p>`}${x.pot.map((r,i)=>`<div class="pr"><b>Row ${i+1}</b><div class="opts">${r.map(o=>`<div><strong>${esc(o[0])}</strong>${o[1]&&o[1]!==o[0]?esc(o[1]):''}</div>`).join('')}</div></div>`).join('')}</div>`;
 }
-const OWN=(()=>{let o=st.get('owner');if(!o||o.length<16){o=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');st.set('owner',o)}return o})();
-const MINE=new Set((()=>{try{return JSON.parse(st.get('mine')||'[]')}catch(e){return []}})());const saveMine=()=>st.set('mine',JSON.stringify([...MINE].slice(-200)));
-const ADMIN_KEY=new URLSearchParams(location.search).get('admin')||'';
 const opt=(a,sel)=>'<option value="">None</option>'+a.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
 function buildCard(b,noDel){
   const rows=[['Orbs',b.orbs],['Soul-heart',b.heart],['Held items',b.held],['Relic',b.relic],['Trinket',b.trinket],['Team',b.team]].filter(r=>r[1]);
-  return `<div class="cbc"><h4>${esc(b.title||'Untitled build')}</h4><div class="meta">${esc(b.author||'Someone')} · ${new Date(b.at).toLocaleDateString()}</div>${rows.length?'<dl>'+rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>':''}${b.notes?`<p>${esc(b.notes)}</p>`:''}${!noDel&&(MINE.has(b.id)||ADMIN_KEY)?`<p style="margin-top:8px"><button class="btn ghost" data-del="${esc(b.id)}" style="min-height:36px;font-size:13px">Delete</button></p>`:''}</div>`;
+  return `<div class="cbc"><h4>${esc(b.title||'Untitled build')}</h4><div class="meta">${esc(b.author||'Someone')} · ${new Date(b.at).toLocaleDateString()}</div>${rows.length?'<dl>'+rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>':''}${b.notes?`<p>${esc(b.notes)}</p>`:''}${!noDel&&(b.mine||ME.user?.admin)?`<p style="margin-top:8px"><button class="btn ghost" data-del="${esc(b.id)}" style="min-height:36px;font-size:13px">Delete</button></p>`:''}</div>`;
 }
 async function loadBuilds(slugName){
   const box=document.getElementById('cbBody');if(!box)return;
@@ -369,9 +366,9 @@ async function loadBuilds(slugName){
   const draw=()=>{
     box.innerHTML=(err?`<p class="note" style="color:var(--mute)">${esc(err.includes('not connected')?'Shared builds are not switched on yet.':'Couldn’t load builds. '+err)}</p>`:'')
      +(list.length?list.map(buildCard).join(''):(err?'':'<p class="note" style="color:var(--mute)">No builds yet. Be the first to add one.</p>'))
-     +(err?'':`<details class="build" style="margin-top:12px"><summary><div><h4>Add your build</h4><small>Anyone with this link can see it</small></div><svg class="chev" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><form class="cbf body" id="cbForm" autocomplete="off">
+     +(err?'':!ME.user?`<div class="sec" style="margin-top:12px"><h3>Add your build</h3>${signPrompt('post a build')}</div>`:`<details class="build" style="margin-top:12px"><summary><div><h4>Add your build</h4><small>Everyone who opens the site can see it</small></div><svg class="chev" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><form class="cbf body" id="cbForm" autocomplete="off">
       <label>Build name<input name="title" maxlength="80" placeholder="Example: Tank for turn 4 burst"></label>
-      <label>Your name<input name="author" maxlength="40" value="${esc(st.get('author')||'')}" placeholder="So friends know who posted it"></label>
+      <label>Name shown on the build<input name="author" maxlength="40" value="${esc(st.get('author')||ME.user?.name||'')}" placeholder="So friends know who posted it"></label>
       <label>Orb set<select name="orbs">${opt(orbN)}</select></label>
       <label>Soul-heart set<select name="heart">${opt(heartN)}</select></label>
       <label>Held-item lines<input name="held" maxlength="200" placeholder="Example: Crit Res, Block, Control Res"></label>
@@ -386,22 +383,94 @@ async function loadBuilds(slugName){
   box.addEventListener('submit',async e=>{
     e.preventDefault();const f=e.target,fd=Object.fromEntries(new FormData(f)),m=f.querySelector('#cbMsg'),btn=f.querySelector('button[type=submit]');
     st.set('author',fd.author||'');btn.disabled=true;m.textContent='Posting…';
-    try{const j=await api('POST',{...fd,owner:OWN});list.unshift(j.build);MINE.add(j.build.id);saveMine();draw()}catch(x){m.textContent=x.message;btn.disabled=false}
+    try{const j=await api('POST',fd);list.unshift(j.build);draw()}catch(x){m.textContent=x.message;btn.disabled=false}
   });
   box.addEventListener('click',async e=>{
     const d=e.target.closest('[data-del]');if(!d)return;
     if(!confirm('Delete this build?'))return;
-    try{await api('DELETE',{id:d.dataset.del,owner:OWN,admin:ADMIN_KEY});list=list.filter(b=>b.id!==d.dataset.del);draw()}catch(x){alert(x.message)}
+    try{await api('DELETE',{id:d.dataset.del});list=list.filter(b=>b.id!==d.dataset.del);draw()}catch(x){alert(x.message)}
   });
 }
+
+let ME={user:null,configured:false};
+const loginUrl=()=>'/api/auth/login?return='+encodeURIComponent(location.hash||'#home');
+function signPrompt(what){
+  if(!ME.configured)return `<p class="note" style="color:var(--mute)">Signing in isn’t switched on yet, so you can’t ${esc(what)} for now.</p>`;
+  return `<p class="note" style="color:var(--mute);font-size:14px;margin:6px 0">Sign in with Discord to ${esc(what)}. This keeps it to one vote or build per person. We keep your Discord name and ID, nothing else.</p><p><a class="btn" href="${loginUrl()}" style="display:inline-flex;align-items:center;text-decoration:none">Sign in with Discord</a></p>`;
+}
+function drawAcct(){
+  const b=$('#acct');b.hidden=!ME.configured;
+  b.textContent=ME.user?ME.user.name:'Sign in';
+  $('#tab-admin').hidden=!(ME.user&&ME.user.admin);
+}
+async function loadMe(){
+  try{const r=await fetch('/api/auth/me');const j=await r.json();ME={configured:!!j.configured,user:j.user&&!j.user.blocked?j.user:null,blocked:!!(j.user&&j.user.blocked)}}catch(e){ME={user:null,configured:false}}
+  drawAcct();
+}
+$('#acct').addEventListener('click',()=>{
+  if(!ME.user){location.href=loginUrl();return}
+  let el=document.getElementById('tvm');if(!el){el=document.createElement('div');el.id='tvm';document.body.appendChild(el);
+    el.addEventListener('click',async e=>{
+      if(e.target===el||e.target.closest('[data-tclose]')){el.hidden=true;return}
+      if(e.target.closest('[data-out]')){try{await fetch('/api/auth/logout',{method:'POST'})}catch(x){}location.hash='home';location.reload()}
+    })}
+  el.hidden=false;el.dataset.sl='';
+  el.innerHTML=`<div class="sheet" role="dialog" aria-label="Your account"><h3 style="margin:0;font:700 20px Outfit,sans-serif">${esc(ME.user.name)}</h3><p class="note" style="color:var(--mute);font-size:14px;margin:4px 0 0">Signed in with Discord${ME.user.admin?' · admin':''}</p><p style="display:flex;gap:10px;margin-top:12px"><button class="btn ghost" data-out type="button" style="flex:1;min-height:44px">Sign out</button><button class="btn" data-tclose type="button" style="flex:1;min-height:44px">Done</button></p></div>`;
+});
+{const p=new URLSearchParams(location.search),l=p.get('login');
+ if(l){const M={ok:'You’re signed in.',denied:'Sign-in was cancelled.',state:'Sign-in took too long or was interrupted. Try again.',failed:'Discord sign-in failed. Try again.',notmember:'Only members of the game’s Discord server can sign in.',banned:'This account is blocked.',off:'Sign-in isn’t switched on yet.'};
+  const m=document.getElementById('lmsg');m.textContent=M[l]||'';m.hidden=!M[l];if(l==='ok')setTimeout(()=>{m.hidden=true},4000);
+  history.replaceState(null,'',location.pathname+location.hash)}}
+
+// ---- Admin panel (only shown to Discord IDs set as admins) ----
+let ADM=null;
+async function adminApi(view,body){
+  const r=body?await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}):await fetch('/api/admin?view='+view);
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong.');return j;
+}
+function adminView(){
+  if(!ME.user)return `<div class="sec" style="margin-top:0"><h3>Admin</h3>${signPrompt('open the admin panel')}</div>`;
+  if(!ME.user.admin)return '<div class="sec" style="margin-top:0"><h3>Admin</h3><p class="note" style="color:var(--mute)">Only admins can open this page.</p></div>';
+  return `<div class="sec" style="margin-top:0"><h3>Admin</h3><p class="note" id="admMsg" role="status" style="color:var(--mute)">Loading…</p><div id="adm"></div></div>`;
+}
+async function loadAdmin(){
+  if(!(ME.user&&ME.user.admin))return;
+  const box=document.getElementById('adm'),msg=document.getElementById('admMsg');if(!box)return;
+  try{const [o,u,b]=await Promise.all([adminApi('overview'),adminApi('users'),adminApi('builds')]);ADM={o,u:u.users,b:b.builds}}
+  catch(e){msg.textContent=e.message;return}
+  if(document.getElementById('adm')!==box)return;
+  msg.textContent='';
+  const byS={};for(const m of D.mons)byS[slug(m.name)]=m.name;
+  const dt=t=>t?new Date(t).toLocaleDateString():'—';
+  const modes=Object.keys(ADM.o.votes).sort();
+  box.innerHTML=`<div class="cbc"><h4>Overview</h4><div class="meta">${ADM.o.users} people signed in · ${ADM.o.banned} blocked · ${ADM.o.builds} builds · ${Object.values(ADM.o.votes).reduce((a,b)=>a+b,0)} votes</div></div>
+  <div class="sec"><h3>Votes</h3><p class="note" style="color:var(--mute);font-size:14px">Clear one tier list, or remove votes cast before sign-in existed.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="admMode" style="min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);padding:0 10px;font:inherit">${modes.map(m=>`<option value="${esc(m)}">${esc(m)} (${ADM.o.votes[m]})</option>`).join('')||'<option value="">No votes</option>'}</select><button class="btn ghost" data-adm="wipe" type="button">Clear this list</button><button class="btn ghost" data-adm="purge" type="button">Remove votes from before sign-in</button></div></div>
+  <div class="sec"><h3>Builds</h3>${ADM.b.length?ADM.b.map(x=>`<div class="cbc"><h4>${esc(x.title||'Untitled build')} <small style="color:var(--mute);font-weight:500">on ${esc(byS[x.mon]||x.mon)}</small></h4><div class="meta">${esc(x.author||'')} · Discord: ${esc(x.uname||'?')} (${esc(x.uid||'?')}) · ${dt(x.at)}</div>${x.notes?`<p>${esc(x.notes)}</p>`:''}<p style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-adm="del" data-mon="${esc(x.mon)}" data-id="${esc(x.id)}" type="button" style="min-height:36px;font-size:13px">Delete</button>${x.uid?`<button class="btn ghost" data-adm="ban" data-uid="${esc(x.uid)}" data-del-builds="1" type="button" style="min-height:36px;font-size:13px">Block author and remove their builds</button>`:''}</p></div>`).join(''):'<p class="note" style="color:var(--mute)">No builds yet.</p>'}</div>
+  <div class="sec"><h3>People</h3>${ADM.u.length?ADM.u.map(x=>`<div class="cbc"><h4>${esc(x.name||'Unknown')}${x.admin?' <small style="color:var(--mute)">admin</small>':''}${x.banned?' <small style="color:var(--hot)">blocked</small>':''}</h4><div class="meta">${esc(x.id)} · first ${dt(x.first)} · last ${dt(x.last)}</div>${x.admin?'':`<p style="margin-top:8px"><button class="btn ghost" data-adm="${x.banned?'unban':'ban'}" data-uid="${esc(x.id)}" type="button" style="min-height:36px;font-size:13px">${x.banned?'Unblock':'Block'}</button></p>`}</div>`).join(''):'<p class="note" style="color:var(--mute)">Nobody has signed in yet.</p>'}</div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-adm]');if(!b)return;
+  const a=b.dataset.adm,msg=document.getElementById('admMsg');
+  let body=null,ask='';
+  if(a==='del'){body={action:'delete-build',mon:b.dataset.mon,id:b.dataset.id};ask='Delete this build?'}
+  else if(a==='ban'){body={action:'ban',id:b.dataset.uid,deleteBuilds:!!b.dataset.delBuilds};ask=b.dataset.delBuilds?'Block this person and remove all their builds?':'Block this person? They can’t vote or post.'}
+  else if(a==='unban'){body={action:'unban',id:b.dataset.uid}}
+  else if(a==='wipe'){const m=document.getElementById('admMode').value;if(!m)return;body={action:'wipe-votes',mode:m};ask='Clear every vote on the '+m+' list? This can’t be undone.'}
+  else if(a==='purge'){body={action:'purge-anon'};ask='Remove all votes cast before sign-in existed? This can’t be undone.'}
+  if(!body||(ask&&!confirm(ask)))return;
+  b.disabled=true;
+  try{await adminApi(null,body);if(tab==='admin')loadAdmin()}catch(x){if(msg)msg.textContent=x.message;b.disabled=false}
+});
 function render(){
   const h=decodeURIComponent(location.hash.slice(1));const q=$('#q').value.trim().toLowerCase();let html=null;
   if(h.startsWith('p-')){html=monView(h.slice(2));$('#bar').hidden=true}
   if(html){$('#view').innerHTML=html;window.scrollTo(0,0);if(h.startsWith('p-'))loadBuilds(h.slice(2));return}
   if(TABS.includes(h))setTab(h); else setTab(tab);
   const sub=SUB.includes(tab)?subNav(tab):'';
-  $('#view').innerHTML=tab==='home'?homeView():tab==='tiers'?tiersView():tab==='effects'?effectsView():tab==='community'?communityView():sub+(tab==='controls'?controlsView(q):tab==='debuffs'?catView('debuffs',q,DNOTE):tab==='buffs'?catView('buffs',q,BNOTE):tab==='rage'?catView('rage',q,RNOTE):tab==='cleanse'?catView('cleanse',q,CNOTE):'')||(tab==='gear'?gearView(q):tab==='mons'?listMons(q):tab==='relics'?relicsView(q):tab==='status'?statusView(q):guide());
+  $('#view').innerHTML=tab==='home'?homeView():tab==='tiers'?tiersView():tab==='effects'?effectsView():tab==='community'?communityView():tab==='admin'?adminView():sub+(tab==='controls'?controlsView(q):tab==='debuffs'?catView('debuffs',q,DNOTE):tab==='buffs'?catView('buffs',q,BNOTE):tab==='rage'?catView('rage',q,RNOTE):tab==='cleanse'?catView('cleanse',q,CNOTE):'')||(tab==='gear'?gearView(q):tab==='mons'?listMons(q):tab==='relics'?relicsView(q):tab==='status'?statusView(q):guide());
   if(tab==='community')loadCommunity();
+  if(tab==='admin')loadAdmin();
   if(tab==='tiers'&&TV===null&&!TVERR&&!TVL)loadTiers();
 }
 $('#chips').innerHTML=['All','Origin','Supreme','Mythic','Legendary','Epic'].map(c=>`<button aria-pressed="${c==='All'}" data-c="${c}">${c}</button>`).join('');
@@ -414,7 +483,7 @@ const TH=['auto','dark','light'];let th=st.get('theme');if(!TH.includes(th))th='
 function applyTheme(){const r=document.documentElement;if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);$('#theme').textContent={auto:'Auto',dark:'Dark',light:'Light'}[th];$('#theme').setAttribute('aria-label','Colour theme: '+th+'. Tap to change.')}
 $('#theme').addEventListener('click',()=>{th=TH[(TH.indexOf(th)+1)%3];st.set('theme',th);applyTheme()});applyTheme();
 tab='home';
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;MX={};for(const k of ['HP','PATK','SATK','PDEF','SDEF','SPD'])MX[k]=Math.max(...d.mons.map(m=>m.st[k]));$('#sub').textContent=`${d.mons.length} Pokémon · controls, debuffs, buffs, Rage, gear`;render()}).catch(()=>{$('#view').innerHTML='<p class="empty">Couldn’t load the builds. Pull down to refresh.</p>'});
+Promise.all([fetch('data.json').then(r=>r.json()),loadMe()]).then(([d])=>{D=d;MX={};for(const k of ['HP','PATK','SATK','PDEF','SDEF','SPD'])MX[k]=Math.max(...d.mons.map(m=>m.st[k]));$('#sub').textContent=`${d.mons.length} Pokémon · controls, debuffs, buffs, Rage, gear`;render()}).catch(()=>{$('#view').innerHTML='<p class="empty">Couldn’t load the builds. Pull down to refresh.</p>'});
 }
 </script>
 </body>
