@@ -78,7 +78,7 @@ main{padding:14px 0 60px}
 .mrow b{font-size:16px;font-weight:600}
 .mrow small{display:block;color:var(--mute);font-size:13px}
 .q{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}
-.q-Origin{background:#b07d0a}.q-Mythic{background:#7a4ca8}.q-Supreme{background:#2b6aa6}.q-Standard,.q-Epic{background:#5f6f7c}.q-Legendary{background:#c2570c}
+.q-Origin{background:#b07d0a}.q-Mythic{background:#7a4ca8}.q-Supreme{background:#2b6aa6}.q-Standard,.q-Epic{background:#5f6f7c}.q-Legendary{background:#c2570c}.q-Unconfirmed{background:#6b7280}
 .letter{font:800 15px Outfit,sans-serif;color:var(--mute);margin:14px 2px 2px}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 </style>
@@ -282,18 +282,18 @@ function listTeams(q){
   if(!t.length)return '<p class="empty">No team matches that search.</p>';
   return '<div class="list">'+t.map(x=>{const c=x.m.filter(m=>m.carry).map(m=>m.name);return `<a class="tcard" href="#t${x.n}"><span class="num" style="background:${esc(x.acc)}">${esc(x.n)}</span><div><h3>${esc(x.title)}</h3><div class="core">${esc(x.core)}${c.length?` · <span class="star">★</span> ${esc(c.join(' & '))}`:''}</div><div class="who">${x.m.map(m=>esc(m.name)).join(' · ')}</div></div></a>`}).join('')+'</div>';
 }
-const QO=['Origin','Supreme','Mythic','Legendary','Epic'];
+const QO=['Origin','Supreme','Mythic','Legendary','Epic'];const qi=q=>QO.indexOf(q)<0?9:QO.indexOf(q);
 function listMons(q){
   let m=D.mons.filter(x=>(qf==='All'||x.q===qf)&&(tf==='All'||x.fac===tf)&&(cf==='All'||x.cls===cf)&&(!q||(x.name+' '+x.role+' '+x.fac+' '+x.sk.map(s=>s[1]).join(' ')).toLowerCase().includes(q)));
   const az=(a,b)=>base(a.name).localeCompare(base(b.name))||a.name.localeCompare(b.name);
-  m.sort(sortBy==='spd'?(a,b)=>b.st.SPD-a.st.SPD||az(a,b):sortBy==='rar'?(a,b)=>QO.indexOf(a.q)-QO.indexOf(b.q)||az(a,b):sortBy==='type'?(a,b)=>a.fac.localeCompare(b.fac)||az(a,b):az);
+  m.sort(sortBy==='spd'?(a,b)=>(b.st?b.st.SPD:-1)-(a.st?a.st.SPD:-1)||az(a,b):sortBy==='rar'?(a,b)=>qi(a.q)-qi(b.q)||az(a,b):sortBy==='type'?(a,b)=>a.fac.localeCompare(b.fac)||az(a,b):az);
   const ctl=`<div class="sortrow">Sort by <span class="chips" style="margin:0">${[['az','A–Z'],['rar','Rarity'],['type','Type'],['spd','Speed']].map(([k,l])=>`<button data-s="${k}" aria-pressed="${sortBy===k}">${l}</button>`).join('')}</span></div>`
    +`<div class="sortrow">Type <span class="chips" style="margin:0">${['All','Grass','Fire','Water','Light','Dark'].map(t=>`<button data-tf="${t}" aria-pressed="${tf===t}">${t}</button>`).join('')}</span></div>`
    +`<div class="sortrow">Class <span class="chips" style="margin:0">${[['All','All'],['ATK','Attack'],['DEF','Defence'],['SKILL','Skill']].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${cf===k}">${l}</button>`).join('')}</span></div>`;
   if(!m.length)return ctl+'<p class="empty">No Pokémon matches that search.</p>';
   let out='',L='';
-  for(const x of m){const l=sortBy==='spd'?'SPD '+x.st.SPD:sortBy==='rar'?x.q:sortBy==='type'?x.fac:base(x.name)[0].toUpperCase();if(l!==L){L=l;out+=`<div class="letter">${esc(l)}</div>`}
-    out+=`<a class="mrow" href="${monLink(x.name)}"><div style="flex:1"><b>${esc(x.name)}</b><small>SPD ${x.st.SPD} · ${esc(x.fac)} · ${esc(x.cls)} · ${esc(x.role)}${x.used.length?` · in ${x.used.length} team${x.used.length>1?'s':''}`:''}</small></div><span class="q q-${esc(x.q)}">${esc(x.q)}</span></a>`}
+  for(const x of m){const l=sortBy==='spd'?'SPD '+(x.st?x.st.SPD:'?'):sortBy==='rar'?x.q:sortBy==='type'?x.fac:base(x.name)[0].toUpperCase();if(l!==L){L=l;out+=`<div class="letter">${esc(l)}</div>`}
+    out+=`<a class="mrow" href="${monLink(x.name)}"><div style="flex:1"><b>${esc(x.name)}</b><small>SPD ${x.st?x.st.SPD:'?'} · ${esc(x.fac)} · ${esc(x.cls)} · ${esc(x.role)}${x.used.length?` · in ${x.used.length} team${x.used.length>1?'s':''}`:''}</small></div><span class="q q-${esc(x.q)}">${esc(x.q)}</span></a>`}
   return ctl+`<p class="note" style="color:var(--mute);font-size:14px;margin:8px 0">${m.length} Pokémon</p>`+'<div class="list" style="gap:8px">'+out+'</div>';
 }
 
@@ -339,18 +339,19 @@ function teamView(n){
   <div class="sec"><h3>Lineup</h3><div class="line"><div class="lbl">Front row</div>${t.m.slice(0,3).map((m,i)=>tile(m,i)).join('')}<div class="lbl">Back row</div>${t.m.slice(3).map((m,i)=>tile(m,i+3)).join('')}</div></div>
   <div class="sec"><h3>Builds</h3><p class="note" style="color:var(--mute);font-size:14px">Tap a Pokémon to open or close its build.</p>${cards}</div>${ess}${chk}`;
 }
-const QA={Origin:'#b07d0a',Mythic:'#7a4ca8',Supreme:'#2b6aa6',Legendary:'#c2570c',Epic:'#5f6f7c',Standard:'#5f6f7c'};
+const QA={Unconfirmed:'#6b7280',Origin:'#b07d0a',Mythic:'#7a4ca8',Supreme:'#2b6aa6',Legendary:'#c2570c',Epic:'#5f6f7c',Standard:'#5f6f7c'};
 function monView(s){
   const x=D.mons.find(m=>slug(m.name)===s);if(!x)return null;
   const tr=x.tr?`<div class="skill"><div class="t">Exclusive trinket (Lv 40)</div><h5>${esc(x.tr.n)}</h5><p>${esc(x.tr.d)}${x.tr.mat?` <span style="color:var(--mute)">(${esc(x.tr.mat)})</span>`:''}</p></div>`:'';
   const used=x.used.length?`<div class="inteams">${x.used.map(([n,c])=>{const t=D.teams.find(z=>z.n===n);return `<a class="tcard" href="#t${n}"><span class="num" style="background:${esc(t.acc)}">${esc(n)}</span><div><h3>${esc(t.title)}</h3><div class="core">${esc(t.core)}${c?' · <span class="star">★</span> carry':''}</div></div></a>`}).join('')}</div>`:'<p class="note" style="color:var(--mute)">Not in a team yet.</p>';
   return `<a class="back" href="#mons">← All Pokémon</a>
   <div class="hero" style="background:${QA[x.q]}"><div class="k">${esc(x.q)} · ${esc(x.fac)} · ${esc(x.cls)} class</div><h2>${esc(x.name)}</h2><div class="tags"><span>${esc(x.role)}</span>${x.rage.map(r=>`<span>${esc(r)}</span>`).join('')}</div></div>
-  <div class="sec"><h3>Base stats</h3><p class="note" style="color:var(--mute);font-size:14px">At max stars (${x.st.star}) and level ${x.st.lv}, before orbs, Relics, Soul Hearts and other gear. Official numbers from the game files. Bars compare against the highest of all ${D.mons.length}.</p>${[['HP','HP'],['P.ATK','PATK'],['S.ATK','SATK'],['P.DEF','PDEF'],['S.DEF','SDEF'],['SPD','SPD']].map(([l,k])=>`<div class="stat"><b>${l}</b><i><span style="width:${Math.round(x.st[k]/MX[k]*100)}%;background:${QA[x.q]}"></span></i><em>${x.st[k].toLocaleString()}</em></div>`).join('')}</div>
+  ${x.todo&&x.todo.length?`<div class="box"><b>Still being added</b>From in-game screens. Missing so far: ${esc(x.todo.join(', '))}.${x.q==='Unconfirmed'?' Rarity not confirmed yet.':''}</div>`:''}
+  <div class="sec"><h3>Base stats</h3>${!x.st?'<p class="note" style="color:var(--mute);font-size:14px">Max-level stats not added yet.</p>':`<p class="note" style="color:var(--mute);font-size:14px">At max stars (${x.st.star}) and level ${x.st.lv}, before orbs, Relics, Soul Hearts and other gear. Official numbers from the game files. Bars compare against the highest of all ${D.mons.length}.</p>${[['HP','HP'],['P.ATK','PATK'],['S.ATK','SATK'],['P.DEF','PDEF'],['S.DEF','SDEF'],['SPD','SPD']].map(([l,k])=>`<div class="stat"><b>${l}</b><i><span style="width:${Math.round(x.st[k]/MX[k]*100)}%;background:${QA[x.q]}"></span></i><em>${x.st[k].toLocaleString()}</em></div>`).join('')}`}</div>
     <div class="sec"><h3>Skills</h3>${x.sk.map(k=>`<div class="skill"><div class="t">${esc(k[0])}</div><h5>${esc(k[1])}</h5><p>${esc(k[2])}</p></div>`).join('')}${tr}</div>
   ${(()=>{const h=D.gear.held.find(z=>z[0]===x.name);return h?`<div class="sec"><h3>Held-item lines</h3><p class="note">${esc(h[1].join(' · '))}</p></div>`:''})()}
   <div class="sec" id="cb"><h3>Community builds</h3><div id="cbBody"><p class="note" style="color:var(--mute)">Loading builds…</p></div></div>
-  <div class="sec"><h3>Potential</h3>${x.pot.length?'<p class="note" style="color:var(--mute);font-size:14px">Pick one option in each row.</p>':''}${x.pot.length?'':`<p class="note">${(x.q==='Standard'||x.q==='Epic')?'Epic Pokémon have no Potential rows.':'No Potential.'}</p>`}${x.pot.map((r,i)=>`<div class="pr"><b>Row ${i+1}</b><div class="opts">${r.map(o=>`<div><strong>${esc(o[0])}</strong>${o[1]&&o[1]!==o[0]?esc(o[1]):''}</div>`).join('')}</div></div>`).join('')}</div>`;
+  <div class="sec"><h3>Potential</h3>${x.pot.length?'<p class="note" style="color:var(--mute);font-size:14px">Pick one option in each row.</p>':''}${x.pot.length?'':x.todo&&x.todo.includes('Potential rows')?'<p class="note">Not added yet.</p>':`<p class="note">${(x.q==='Standard'||x.q==='Epic')?'Epic Pokémon have no Potential rows.':'No Potential.'}</p>`}${x.pot.map((r,i)=>`<div class="pr"><b>Row ${i+1}</b><div class="opts">${r.map(o=>`<div><strong>${esc(o[0])}</strong>${o[1]&&o[1]!==o[0]?esc(o[1]):''}</div>`).join('')}</div></div>`).join('')}</div>`;
 }
 const opt=(a,sel)=>'<option value="">None</option>'+a.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
 function buildCard(b,noDel){
@@ -505,7 +506,7 @@ const TH=['auto','dark','light'];let th=st.get('theme');if(!TH.includes(th))th='
 function applyTheme(){const r=document.documentElement;if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);$('#theme').textContent={auto:'Auto',dark:'Dark',light:'Light'}[th];$('#theme').setAttribute('aria-label','Colour theme: '+th+'. Tap to change.')}
 $('#theme').addEventListener('click',()=>{th=TH[(TH.indexOf(th)+1)%3];st.set('theme',th);applyTheme()});applyTheme();
 tab='home';
-Promise.all([fetch('data.json').then(r=>r.json()),loadMe()]).then(([d])=>{D=d;MX={};for(const k of ['HP','PATK','SATK','PDEF','SDEF','SPD'])MX[k]=Math.max(...d.mons.map(m=>m.st[k]));$('#sub').textContent=`${d.mons.length} Pokémon · controls, debuffs, buffs, Rage, gear`;render()}).catch(()=>{$('#view').innerHTML='<p class="empty">Couldn’t load the builds. Pull down to refresh.</p>'});
+Promise.all([fetch('data.json').then(r=>r.json()),loadMe()]).then(([d])=>{D=d;MX={};for(const k of ['HP','PATK','SATK','PDEF','SDEF','SPD'])MX[k]=Math.max(...d.mons.filter(m=>m.st).map(m=>m.st[k]));$('#sub').textContent=`${d.mons.length} Pokémon · controls, debuffs, buffs, Rage, gear`;render()}).catch(()=>{$('#view').innerHTML='<p class="empty">Couldn’t load the builds. Pull down to refresh.</p>'});
 }
 </script>
 </body>
