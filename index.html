@@ -49,7 +49,8 @@ header.top p{margin:6px 0 0;color:#cfe3ea;font-size:15px}
 <button id="tab-home" role="tab" aria-selected="true">Home</button>
 <button id="tab-effects" role="tab" aria-selected="false">Effects</button>
 <button id="tab-mons" role="tab" aria-selected="false">Pokémon</button>
-<button id="tab-new" role="tab" aria-selected="false">New</button>
+<button id="tab-new" role="tab" aria-selected="false">New Pokémon</button>
+<button id="tab-skins" role="tab" aria-selected="false">Skins</button>
 <button id="tab-tiers" role="tab" aria-selected="false">Tier list</button>
 <button id="tab-community" role="tab" aria-selected="false">Community</button>
 <button id="tab-relics" role="tab" aria-selected="false">Relics</button>
@@ -148,9 +149,9 @@ const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 const PRE=['Mega ','Shiny M.','Shiny ','Dark ','Gigantamax ','Wind God ','Primal '];
 const base=n=>{for(const p of PRE)if(n.startsWith(p))return n.slice(p.length);return n};
 const SUB=['controls','debuffs','buffs','rage','cleanse'];
-const TOP=['home','effects','mons','new','tiers','community','relics','gear','status','guide','admin'];
+const TOP=['home','effects','mons','new','skins','tiers','community','relics','gear','status','guide','admin'];
 const TABS=[...SUB,...TOP];
-const PH={new:'Search new lines, forms or skins',buffs:'Search buffs or Pokémon',rage:'Search Rage or Pokémon',cleanse:'Search cleanses, immunities or Pokémon',gear:'Search orb sets, Soul-heart sets or held items',debuffs:'Search debuffs or Pokémon',controls:'Search controls or Pokémon',mons:'Search Pokémon, skills or roles',relics:'Search Relics',status:'Search status effects (Burn, Rain, Freeze…)'};
+const PH={new:'Search new Pokémon or forms',skins:'Search skins',buffs:'Search buffs or Pokémon',rage:'Search Rage or Pokémon',cleanse:'Search cleanses, immunities or Pokémon',gear:'Search orb sets, Soul-heart sets or held items',debuffs:'Search debuffs or Pokémon',controls:'Search controls or Pokémon',mons:'Search Pokémon, skills or roles',relics:'Search Relics',status:'Search status effects (Burn, Rain, Freeze…)'};
 let tf='All',cf='All',sf='All',shown=60,D=null,tab='home',qf='All',sortBy='az',MX=null;
 const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -167,7 +168,7 @@ const SUBINFO={controls:['Controls','Stun, freeze, sleep and other effects that 
 function subNav(cur){return `<div class="subnav"><a href="#effects">← Effects</a>${SUB.map(k=>`<a href="#${k}" aria-current="${k===cur}">${SUBINFO[k][0]}</a>`).join('')}</div>`}
 
 function homeView(){
-  const cards=[['effects','Effects','Controls, debuffs, buffs, Rage and cleanses, and which Pokémon give each.'],['mons','Pokémon',`All ${D.mons.length} Pokémon with stats, skills and Potential. Sort by rarity, type or speed.`],['new','New','The newest Pokémon lines, single Pokémon and skins.'],['tiers','Tier list','Everyone votes where each Pokémon belongs, S to D. The list shows the average.'],['community','Community','Builds your friends posted for each Pokémon.'],['relics','Relics','Every Mythic Relic at star 1 and max star.'],['gear','Gear','Orb sets, Soul-heart sets and held-item lines.'],['status','Status','What Burn, Rain, Freeze and the other status effects do.'],['guide','About','Where the data comes from and what to double-check.']];
+  const cards=[['effects','Effects','Controls, debuffs, buffs, Rage and cleanses, and which Pokémon give each.'],['mons','Pokémon',`All ${D.mons.length} Pokémon with stats, skills and Potential. Sort by rarity, type or speed.`],['new','New Pokémon','Pokémon that are coming, with their forms. Each one leaves this list once its skills are added.'],['skins','Skins','The newest skins, grouped by theme.'],['tiers','Tier list','Everyone votes where each Pokémon belongs, S to D. The list shows the average.'],['community','Community','Builds your friends posted for each Pokémon.'],['relics','Relics','Every Mythic Relic at star 1 and max star.'],['gear','Gear','Orb sets, Soul-heart sets and held-item lines.'],['status','Status','What Burn, Rain, Freeze and the other status effects do.'],['guide','About','Where the data comes from and what to double-check.']];
   return `<div class="sec" style="margin-top:0"><h2 style="font:700 24px Outfit,sans-serif;margin:0 0 6px">Welcome</h2><p class="note" style="font-size:15.5px">This site is a quick lookup for the game, made so you can plan a team without digging through skill text. Find who gives a control or debuff, compare Pokémon, check Relics and gear, then share your own builds with friends.</p></div>
   <div class="sec"><h3>How to use it</h3><p class="note" style="font-size:15px">Need a control, like stun or freeze? Open Effects. Looking at one Pokémon? Open Pokémon and tap its name. Got a build that works? Add it on that Pokémon's page and everyone can see it in Community.</p></div>
   <div class="sec"><h3>Jump to</h3><div class="hub">${cards.map(([k,n,d])=>`<a class="hubc" href="#${k}"><h3>${n}</h3><p>${esc(d)}</p></a>`).join('')}</div></div>`;
@@ -465,14 +466,23 @@ document.addEventListener('click',async e=>{
 });
 function newView(q){
   const F=D.fresh;if(!F)return '<p class="empty">Nothing here yet.</p>';
+  const have=new Set(D.mons.map(m=>m.name.toLowerCase()));
+  const done=n=>have.has(String(n).toLowerCase());
+  const lines=F.lines.filter(r=>!done(r[1])&&!r[2].split(',').some(x=>done(x.trim())));
+  const sing=F.singles.filter(n=>!done(n));
   const has=t=>!q||t.toLowerCase().includes(q);
-  const L=F.lines.filter(r=>has(r.join(' '))),Sg=F.singles.filter(has),Sk=F.skins.map(([c,n])=>[c,n.filter(x=>has(c+' '+x))]).filter(x=>x[1].length);
-  const nf=F.lines.length;
-  return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:10px">The newest additions: ${F.lines.length} new lines, ${F.singles.length} single Pokémon and ${F.skins.reduce((a,b)=>a+b[1].length,0)} skins. These are names only for now. Stats and skills will appear in the Pokémon tab once they are added.</p>
-  ${L.length?`<div class="sec" style="margin-top:0"><h3>New lines</h3><p class="note" style="color:var(--mute);font-size:14px;margin:2px 0 8px">The number is the line's ID. The names after it are the forms in the line.</p><div class="list" style="gap:8px">${L.map(r=>`<div class="mrow" style="align-items:flex-start"><div style="flex:1"><b>${esc(r[1])}</b><small style="color:var(--ink);margin-top:2px">${esc(r[2])}</small><small>Line ${esc(r[0])}</small></div></div>`).join('')}</div></div>`:''}
+  const L=lines.filter(r=>has(r.join(' '))),Sg=sing.filter(has);
+  return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:10px">${lines.length} new lines and ${sing.length} single Pokémon are on the way. Names only for now. A Pokémon leaves this list once its stats and skills are added to the Pokémon tab.</p>
+  ${L.length?`<div class="sec" style="margin-top:0"><h3>New lines</h3><p class="note" style="color:var(--mute);font-size:14px;margin:2px 0 8px">The names after each line are its forms.</p><div class="list" style="gap:8px">${L.map(r=>`<div class="mrow" style="align-items:flex-start"><div style="flex:1"><b>${esc(r[1])}</b><small style="color:var(--ink);margin-top:2px">${esc(r[2])}</small><small>Line ${esc(r[0])}</small></div></div>`).join('')}</div></div>`:''}
   ${Sg.length?`<div class="sec"><h3>Single Pokémon</h3><div class="tmodes">${Sg.map(n=>`<span class="tchip" style="display:inline-flex;align-items:center">${esc(n)}</span>`).join('')}</div></div>`:''}
-  ${Sk.map(([c,n])=>`<div class="sec"><h3>New skins: ${esc(c)}</h3><div class="list" style="gap:8px">${n.map(x=>`<div class="mrow"><div style="flex:1"><b>${esc(x)}</b></div></div>`).join('')}</div></div>`).join('')}
-  ${!L.length&&!Sg.length&&!Sk.length?'<p class="empty">Nothing matches that search.</p>':''}`;
+  ${!L.length&&!Sg.length?`<p class="empty">${q?'Nothing matches that search.':'Everything announced has been added.'}</p>`:''}`;
+}
+function skinsView(q){
+  const F=D.fresh;if(!F)return '<p class="empty">Nothing here yet.</p>';
+  const Sk=F.skins.map(([c,n])=>[c,n.filter(x=>!q||(c+' '+x).toLowerCase().includes(q))]).filter(x=>x[1].length);
+  const total=F.skins.reduce((a,b)=>a+b[1].length,0);
+  return `<p class="note" style="color:var(--mute);font-size:14px;margin-bottom:10px">${total} new skins, grouped by theme.</p>
+  ${Sk.map(([c,n],i)=>`<div class="sec"${i?'':' style="margin-top:0"'}><h3>${esc(c)}</h3><div class="list" style="gap:8px">${n.map(x=>`<div class="mrow"><div style="flex:1"><b>${esc(x)}</b></div></div>`).join('')}</div></div>`).join('')||'<p class="empty">Nothing matches that search.</p>'}`;
 }
 function render(){
   const h=decodeURIComponent(location.hash.slice(1));const q=$('#q').value.trim().toLowerCase();let html=null;
@@ -480,7 +490,7 @@ function render(){
   if(html){$('#view').innerHTML=html;window.scrollTo(0,0);if(h.startsWith('p-'))loadBuilds(h.slice(2));return}
   if(TABS.includes(h))setTab(h); else setTab(tab);
   const sub=SUB.includes(tab)?subNav(tab):'';
-  $('#view').innerHTML=tab==='home'?homeView():tab==='tiers'?tiersView():tab==='effects'?effectsView():tab==='community'?communityView():tab==='admin'?adminView():tab==='new'?newView(q):sub+(tab==='controls'?controlsView(q):tab==='debuffs'?catView('debuffs',q,DNOTE):tab==='buffs'?catView('buffs',q,BNOTE):tab==='rage'?catView('rage',q,RNOTE):tab==='cleanse'?catView('cleanse',q,CNOTE):'')||(tab==='gear'?gearView(q):tab==='mons'?listMons(q):tab==='relics'?relicsView(q):tab==='status'?statusView(q):guide());
+  $('#view').innerHTML=tab==='home'?homeView():tab==='tiers'?tiersView():tab==='effects'?effectsView():tab==='community'?communityView():tab==='admin'?adminView():tab==='new'?newView(q):tab==='skins'?skinsView(q):sub+(tab==='controls'?controlsView(q):tab==='debuffs'?catView('debuffs',q,DNOTE):tab==='buffs'?catView('buffs',q,BNOTE):tab==='rage'?catView('rage',q,RNOTE):tab==='cleanse'?catView('cleanse',q,CNOTE):'')||(tab==='gear'?gearView(q):tab==='mons'?listMons(q):tab==='relics'?relicsView(q):tab==='status'?statusView(q):guide());
   if(tab==='community')loadCommunity();
   if(tab==='admin')loadAdmin();
   if(tab==='tiers'&&TV===null&&!TVERR&&!TVL)loadTiers();
